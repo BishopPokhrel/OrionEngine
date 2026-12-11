@@ -8,6 +8,7 @@
 #include <OrionEditor/OEImGuiLayer.h>
 
 #include "OERef.h"
+#include "OECore.h"
 
 namespace OrionEngine
 {

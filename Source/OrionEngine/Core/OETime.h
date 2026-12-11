@@ -1,9 +1,12 @@
 #pragma once
+
 #include <chrono>
+
+#include "OECore.h"
 
 namespace OrionEngine
 {
-	class OETime
+	class OE_ENGINE_API OETime
 	{
 	public:
 

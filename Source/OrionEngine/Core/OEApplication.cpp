@@ -39,6 +39,8 @@ namespace OrionEngine
 			m_OEngine->OTick(dt);
 			m_OEngine->GetInputSystem()->Update(m_Window->GetNativeWindow());
 
+			m_OEngine->GetRenderer()->SetViewport(0, 0, static_cast<int>(m_OEngine->GetFrameBuffer()->GetWidth()), static_cast<int>(m_OEngine->GetFrameBuffer()->GetHeight()));
+
 			m_OEngine->GetFrameBuffer()->Bind();
 			m_OEngine->Render();
 			//m_ImGuiLayer.ShowViewportGrid(m_OEngine->GetScene());
