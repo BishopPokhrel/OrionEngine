@@ -9,6 +9,7 @@
 #include <optional>
 
 #include <OrionEngine/Core/Scene/OEScene.h>
+#include <OrionEngine/Core/OECore.h>
 
 namespace OrionEngine
 {
@@ -18,7 +19,7 @@ namespace OrionEngine
         class OEPhysicsSystem;
         class OERenderSystem;
 
-        class OEECSRegistry
+        class OE_ENGINE_API OEECSRegistry
         {
         private:
 
@@ -75,6 +76,7 @@ namespace OrionEngine
             OEComponentManager<OEPhysicsComponent> PhysicsComponent;
             OEComponentManager<OERenderableComponent> RenderableComponent;
             OEComponentManager<OECameraComponent> CameraComponent;
+            OEComponentManager<OEScriptComponent> ScriptComponent;
 
             OETransformSystem* TransformSystem = nullptr;
             OEPhysicsSystem* PhysicsSystem = nullptr;
@@ -117,6 +119,12 @@ namespace OrionEngine
         }
 
         template<>
+        inline OEScriptComponent* OEECSRegistry::GetComponent<OEScriptComponent>(OEGameEntityID id)
+        {
+            return ScriptComponent.GetComponent(id);
+        }
+
+        template<>
         inline bool OEECSRegistry::HasComponent<OETransformComponent>(OEGameEntityID id) const
         {
             return TransformComponent.HasComponent(id);
@@ -138,6 +146,12 @@ namespace OrionEngine
         inline bool OEECSRegistry::HasComponent<OECameraComponent>(OEGameEntityID id) const
         {
             return CameraComponent.HasComponent(id);
+        }
+
+        template<>
+        inline bool OEECSRegistry::HasComponent<OEScriptComponent>(OEGameEntityID id) const
+        {
+            return ScriptComponent.HasComponent(id);
         }
     }
 }

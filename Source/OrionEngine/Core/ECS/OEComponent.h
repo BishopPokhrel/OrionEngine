@@ -14,19 +14,20 @@
 #include <OrionEngine/Core/OERef.h>
 #include <OrionEngine/Core/AssetManagement/OEAssetIdentifierHandle.h>
 #include <OrionEngine/Core/AssetManagement/DefaultEngineAssetTypes/OEMaterial.h>
+#include <OrionEngine/Core/OECore.h>
 
 namespace OrionEngine
 {
 	namespace ECS
 	{
-		struct OETransformComponent
+		struct OE_ENGINE_API OETransformComponent
 		{
 			glm::vec3 Position{ 0.0f };
 			glm::vec3 Rotation{ 0.0f };
 			glm::vec3 Scale{ 1.0f };
 		};
 
-		struct OEPhysicsComponent
+		struct OE_ENGINE_API OEPhysicsComponent
 		{
 			float Mass = 0.0f;
 			glm::vec3 Velocity{ 0.0f };
@@ -36,7 +37,7 @@ namespace OrionEngine
 			float Radius = 0.0f;
 		};
 
-		struct OERenderableComponent
+		struct OE_ENGINE_API OERenderableComponent
 		{
 			bool b_Visible = false;
 
@@ -48,7 +49,7 @@ namespace OrionEngine
 			Ref<AssetManagement::OEMaterial> Material;
 		};
 
-		struct OECameraComponent
+		struct OE_ENGINE_API OECameraComponent
 		{
 			OrionRenderer::ORCamera Camera;
 			
@@ -62,8 +63,14 @@ namespace OrionEngine
 			}
 		};
 
+		struct OE_ENGINE_API OEScriptComponent
+		{
+			AssetManagement::OEAssetIdentifierHandle ScriptIdentifierHandle = AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
+			std::filesystem::path ScriptPath{};
+		};
+
 		template<typename OEComponentType>
-		class OEComponentManager
+		class OE_ENGINE_API OEComponentManager
 		{
 		public:
 
