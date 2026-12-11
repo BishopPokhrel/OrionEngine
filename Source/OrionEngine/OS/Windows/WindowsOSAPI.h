@@ -21,8 +21,10 @@
 #include <filesystem>
 #include <vector>
 
+#include <OrionEngine/Core/OECore.h>
+
 namespace OrionEngine::OS
 {
-    std::filesystem::path OpenWindowsFileDialog(const wchar_t* filter);
-    std::vector<unsigned char> LoadWindowsImage(const std::filesystem::path& path, unsigned int& width, unsigned int& height);
+    OE_ENGINE_API std::filesystem::path OpenWindowsFileDialog(const wchar_t* filter);
+    OE_ENGINE_API std::vector<unsigned char> LoadWindowsImage(const std::filesystem::path& path, unsigned int& width, unsigned int& height);
 }
