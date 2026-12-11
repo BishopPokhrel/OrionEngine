@@ -40,13 +40,13 @@
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
@@ -100,15 +100,17 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>OE_DEBUG</PreprocessorDefinitions>
+      <PreprocessorDefinitions>OE_DEBUG;OE_BUILD_ENGINE_DLL</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)\Source</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\Source;C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Host.win-x64\10.0.15\runtimes\win-x64\native</AdditionalIncludeDirectories>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>D:\dev\OrionEngine\x64\Release</AdditionalLibraryDirectories>
+      <AdditionalDependencies>$(CoreLibraryDependencies);%(AdditionalDependencies);D:\dev\OrionEngine\x64\Release\OrionEngine-Scripting.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -117,15 +119,17 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>OE_DEBUG</PreprocessorDefinitions>
+      <PreprocessorDefinitions>OE_DEBUG;OE_BUILD_ENGINE_DLL</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)\Source</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\Source;C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Host.win-x64\10.0.15\runtimes\win-x64\native</AdditionalIncludeDirectories>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>D:\dev\OrionEngine\x64\Release;C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Host.win-x64\10.0.15\runtimes\win-x64\native</AdditionalLibraryDirectories>
+      <AdditionalDependencies>$(CoreLibraryDependencies);%(AdditionalDependencies);nethost.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -133,8 +137,6 @@
     <None Include="Assets\EngineRendererAssets\EnvironmentTexture\DefaultEnvironmentHDRTexture.hdr" />
     <None Include="imgui.ini" />
     <None Include="README.md" />
-    <None Include="Source\OrionEditor\EditorSpecificRendering\Shaders\GridFragmentShader.glsl" />
-    <None Include="Source\OrionEditor\EditorSpecificRendering\Shaders\GridVertexShader.glsl" />
     <None Include="Source\OrionEngine\OrionRenderer\IBL\Shaders\BRDFIntegrationFS.glsl" />
     <None Include="Source\OrionEngine\OrionRenderer\IBL\Shaders\BRDFIntegrationVS.glsl" />
     <None Include="Source\OrionEngine\OrionRenderer\IBL\Shaders\EquirectangularToCubemapFS.glsl" />
@@ -148,21 +150,6 @@
     <None Include="Source\OrionEngine\OrionRenderer\ShadowMapShaders\ShadowMapVS.glsl" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Source\OrionEditor\EditorSpecificRendering\OEGridRenderer.cpp" />
-    <ClCompile Include="Source\OrionEditor\EditorSpecificRendering\OpenGLUsage\OEEditorIconRenderer.cpp" />
-    <ClCompile Include="Source\OrionEditor\OEViewport.cpp" />
-    <ClCompile Include="Source\OrionEditor\OEEditorRenderCommands.cpp" />
-    <ClCompile Include="Source\OrionEditor\OEEditorRenderCommands.h" />
-    <ClCompile Include="Source\OrionEditor\OEImGuiLayer.cpp" />
-    <ClCompile Include="Source\OrionEditor\Panels\OECommandPanel.cpp" />
-    <ClCompile Include="Source\OrionEditor\Panels\OEConsolePanel.cpp" />
-    <ClCompile Include="Source\OrionEditor\Panels\OEDetailsPanel.cpp" />
-    <ClCompile Include="Source\OrionEditor\Panels\OEEnvironmentDetailsPanel.cpp" />
-    <ClCompile Include="Source\OrionEditor\Panels\OEEnvironmentDetailsPanel.h" />
-    <ClCompile Include="Source\OrionEditor\Panels\OEResourceBrowserPanel.cpp" />
-    <ClCompile Include="Source\OrionEditor\Panels\OESceneHierarchyPanel.cpp" />
-    <ClCompile Include="Source\OrionEditor\Panels\OESceneManagerPanel.cpp" />
-    <ClCompile Include="Source\OrionEditor\UI\OEEditorTheme.cpp" />
     <ClCompile Include="Source\OrionEngine\Core\AssetManagement\AssetLoaders\OEMaterialLoader.cpp" />
     <ClCompile Include="Source\OrionEngine\Core\AssetManagement\AssetLoaders\OEMeshLoader.cpp" />
     <ClCompile Include="Source\OrionEngine\Core\AssetManagement\AssetLoaders\OETextureLoader.cpp" />
@@ -170,12 +157,11 @@
     <ClCompile Include="Source\OrionEngine\Core\AssetManagement\DefaultEngineAssetTypes\OEMesh.cpp" />
     <ClCompile Include="Source\OrionEngine\Core\AssetManagement\DefaultEngineAssetTypes\OETexture.cpp" />
     <ClCompile Include="Source\OrionEngine\Core\AssetManagement\OEAssetManager.cpp" />
+    <ClCompile Include="Source\OrionEngine\Core\DotNet\OEDotNetHostingLayer.cpp" />
     <ClCompile Include="Source\OrionEngine\Core\ECS\OEECSRegistry.cpp" />
     <ClCompile Include="Source\OrionEngine\Core\ECS\OESystem.cpp" />
     <ClCompile Include="Source\OrionEngine\Core\OEGlobals.h" />
     <ClCompile Include="Source\OrionEngine\Core\OEInputSystem.cpp" />
-    <ClCompile Include="Source\OEEntryPoint.cpp" />
-    <ClCompile Include="Source\OrionEngine\Core\OEApplication.cpp" />
     <ClCompile Include="Source\OrionEngine\Core\OERef.h" />
     <ClCompile Include="Source\OrionEngine\Core\OETime.h" />
     <ClCompile Include="Source\OrionEngine\Core\Scene\OEScene.cpp" />
@@ -217,19 +203,6 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Source\OrionEditor\EditorSpecificRendering\OpenGLUsage\OEEditorIconRenderer.h" />
-    <ClInclude Include="Source\OrionEditor\EditorSpecificRendering\OEGridRenderer.h" />
-    <ClInclude Include="Source\OrionEditor\OEEditorAssetInternalImportor.h" />
-    <ClInclude Include="Source\OrionEditor\OEEditorContext.h" />
-    <ClInclude Include="Source\OrionEditor\OEImGuiLayer.h" />
-    <ClInclude Include="Source\OrionEditor\OEViewport.h" />
-    <ClInclude Include="Source\OrionEditor\Panels\OECommandPanel.h" />
-    <ClInclude Include="Source\OrionEditor\Panels\OEConsolePanel.h" />
-    <ClInclude Include="Source\OrionEditor\Panels\OEDetailsPanel.h" />
-    <ClInclude Include="Source\OrionEditor\Panels\OEResourceBrowserPanel.h" />
-    <ClInclude Include="Source\OrionEditor\Panels\OESceneHierarchyPanel.h" />
-    <ClInclude Include="Source\OrionEditor\Panels\OESceneManagerPanel.h" />
-    <ClInclude Include="Source\OrionEditor\UI\OEEditorTheme.h" />
     <ClInclude Include="Source\OrionEngine\Core\AssetManagement\AssetLoaders\OEAssetLoader.h" />
     <ClInclude Include="Source\OrionEngine\Core\AssetManagement\AssetLoaders\OEMaterialLoader.h" />
     <ClInclude Include="Source\OrionEngine\Core\AssetManagement\AssetLoaders\OEMeshLoader.h" />
@@ -245,13 +218,14 @@
     <ClInclude Include="Source\OrionEngine\Core\Assets\OEAsset.h" />
     <ClInclude Include="Source\OrionEngine\Core\Assets\OEAssetManager.h" />
     <ClInclude Include="Source\OrionEngine\Core\Assets\OEAssetType.h" />
+    <ClInclude Include="Source\OrionEngine\Core\DotNet\OEDotNetHostingLayer.h" />
     <ClInclude Include="Source\OrionEngine\Core\ECS\OEComponent.h" />
     <ClInclude Include="Source\OrionEngine\Core\ECS\OEECSRegistry.h" />
     <ClInclude Include="Source\OrionEngine\Core\ECS\OEGameEntity.h" />
     <ClInclude Include="Source\OrionEngine\Core\ECS\OESystem.h" />
     <ClInclude Include="Source\OrionEngine\Core\OEAssert.h" />
+    <ClInclude Include="Source\OrionEngine\Core\OECore.h" />
     <ClInclude Include="Source\OrionEngine\Core\OEInputSystem.h" />
-    <ClInclude Include="Source\OrionEngine\Core\OEApplication.h" />
     <ClInclude Include="Source\OrionEngine\Core\OEEngineDefines.h" />
     <ClInclude Include="Source\OrionEngine\Core\OEExceptions.h" />
     <ClInclude Include="Source\OrionEngine\Core\OELogging.h" />

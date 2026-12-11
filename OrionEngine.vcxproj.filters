@@ -18,8 +18,6 @@
     <None Include=".gitignore" />
     <None Include="README.md" />
     <None Include="imgui.ini" />
-    <None Include="Source\OrionEditor\EditorSpecificRendering\Shaders\GridFragmentShader.glsl" />
-    <None Include="Source\OrionEditor\EditorSpecificRendering\Shaders\GridVertexShader.glsl" />
     <None Include="Source\OrionEngine\OrionRenderer\IBL\Shaders\BRDFIntegrationFS.glsl" />
     <None Include="Source\OrionEngine\OrionRenderer\IBL\Shaders\BRDFIntegrationVS.glsl" />
     <None Include="Source\OrionEngine\OrionRenderer\IBL\Shaders\EquirectangularToCubemapFS.glsl" />
@@ -34,12 +32,6 @@
     <None Include="Source\OrionEngine\OrionRenderer\ShadowMapShaders\ShadowMapVS.glsl" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Source\OEEntryPoint.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\OrionEngine\Core\OEApplication.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Source\OrionEngine\Core\OEInputSystem.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -94,49 +86,19 @@
     <ClCompile Include="Source\OrionEngine\OrionRenderer\SceneRenderer\ORSceneRenderer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Source\OrionEditor\Panels\OESceneHierarchyPanel.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\OrionEditor\Panels\OEDetailsPanel.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\OrionEditor\Panels\OESceneManagerPanel.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Source\OrionEngine\Engine\OEngine.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\OrionEditor\OEImGuiLayer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Source\OrionEngine\Core\Scene\OESceneSerializer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Source\OrionEditor\Panels\OECommandPanel.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Source\OrionEngine\OrionRenderer\ORDefaultRendererResources.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\OrionEditor\OEEditorRenderCommands.h">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\OrionEditor\OEEditorRenderCommands.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Source\OrionEngine\OrionRenderer\ORFramebuffer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Source\OrionEngine\OrionRenderer\Platform\OpenGL\OpenGLFramebuffer.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\OrionEditor\OEViewport.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\OrionEditor\UI\OEEditorTheme.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\OrionEditor\EditorSpecificRendering\OEGridRenderer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Source\OrionEngine\Core\AssetManagement\OEAssetManager.cpp">
@@ -148,16 +110,7 @@
     <ClCompile Include="Source\OrionEngine\Core\AssetManagement\AssetLoaders\OEMeshLoader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Source\OrionEditor\Panels\OEResourceBrowserPanel.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Source\OrionEngine\OS\Windows\WindowsOSAPI.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\OrionEditor\EditorSpecificRendering\OpenGLUsage\OEEditorIconRenderer.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\OrionEditor\Panels\OEConsolePanel.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Source\OrionEngine\Core\AssetManagement\DefaultEngineAssetTypes\OEMaterial.cpp">
@@ -190,9 +143,6 @@
     <ClCompile Include="Source\OrionEngine\OrionRenderer\Platform\OpenGL\OpenGLCubemap.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Source\OrionEditor\Panels\OEEnvironmentDetailsPanel.h">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Source\OrionEngine\OrionRenderer\ORCubemapFramebuffer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -214,9 +164,6 @@
     <ClCompile Include="Source\OrionEngine\OrionRenderer\ORVertexArray.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Source\OrionEditor\Panels\OEEnvironmentDetailsPanel.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Source\OrionEngine\OrionRenderer\ORShadowMap.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -226,11 +173,11 @@
     <ClCompile Include="Source\OrionEngine\OrionRenderer\ORShader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Source\OrionEngine\Core\DotNet\OEDotNetHostingLayer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Source\OrionEngine\Core\OEApplication.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Source\OrionEngine\Core\OEEngineDefines.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -336,34 +283,13 @@
     <ClInclude Include="Source\OrionEngine\Core\Assets\OEAssetManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Source\OrionEditor\Panels\OESceneHierarchyPanel.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\OrionEditor\Panels\OEDetailsPanel.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\OrionEditor\OEEditorContext.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\OrionEditor\OEViewport.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\OrionEditor\Panels\OESceneManagerPanel.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Source\OrionEngine\OrionRenderer\ORRenderCmd.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\OrionEngine\Engine\OEngine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Source\OrionEditor\OEImGuiLayer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Source\OrionEngine\Core\Scene\OESceneSerializer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\OrionEditor\Panels\OECommandPanel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\OrionEngine\OrionRenderer\ORDefaultRendererResources.h">
@@ -379,12 +305,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\OrionEngine\OrionRenderer\OEDirectionalLight.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\OrionEditor\UI\OEEditorTheme.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\OrionEditor\EditorSpecificRendering\OEGridRenderer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\OrionEngine\Core\AssetManagement\OEAsset.h">
@@ -409,18 +329,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\OrionEngine\Core\AssetManagement\AssetLoaders\OEMeshLoader.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\OrionEditor\Panels\OEResourceBrowserPanel.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\OrionEditor\EditorSpecificRendering\OpenGLUsage\OEEditorIconRenderer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\OrionEditor\OEEditorAssetInternalImportor.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\OrionEditor\Panels\OEConsolePanel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\OrionEngine\Core\AssetManagement\DefaultEngineAssetTypes\OEMaterial.h">
@@ -478,6 +386,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\OrionEngine\Core\OEScriptingContext.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\OrionEngine\Core\OECore.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\OrionEngine\Core\DotNet\OEDotNetHostingLayer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
