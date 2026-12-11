@@ -9,15 +9,21 @@
 #include "AssetLoaders/OEMaterialLoader.h"
 
 #include <OrionEngine/Core/OERef.h>
+#include <OrionEngine/Core/OECore.h>
 
 #include <filesystem>
 #include <unordered_map>
 
 namespace OrionEngine::AssetManagement
 {
-	class OEAssetManager
+	class OE_ENGINE_API OEAssetManager
 	{
 	public:
+
+        OEAssetManager() = default;
+
+        OEAssetManager(const OEAssetManager&) = delete;
+        OEAssetManager& operator=(const OEAssetManager&) = delete;
 
 		// Orion Engine will only load assets that have been registered and and have a valid asset identifier handle
 		// Therefore, Orion Engine's OEAssetManager class will expose a public API function that allows to register assets.

@@ -4,9 +4,11 @@
 #include <OrionEngine/Core/OERef.h>
 #include <OrionEngine/OrionRenderer/ORMesh.h>
 
+#include <OrionEngine/Core/OECore.h>
+
 namespace OrionEngine::AssetManagement
 {
-	class OEMesh : public OEAsset
+	class OE_ENGINE_API OEMesh : public OEAsset
 	{
 	public:
 

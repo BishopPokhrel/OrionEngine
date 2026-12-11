@@ -8,9 +8,11 @@
 #include <OrionEngine/Core/AssetManagement/OEAssetMetadata.h>
 #include <OrionEngine/Core/AssetManagement/OEAsset.h>
 
+#include <OrionEngine/Core/OECore.h>
+
 namespace OrionEngine::AssetManagement
 {
-	struct OETextureData
+	struct OE_ENGINE_API OETextureData
 	{
 		uint32_t Width = 0;
 		uint32_t Height = 0;
@@ -24,7 +26,7 @@ namespace OrionEngine::AssetManagement
 		OEAssetMetadata TextureAssetMetadata;
 	};
 
-	class OETexture : public OEAsset
+	class OE_ENGINE_API OETexture : public OEAsset
 	{
 	public:
 

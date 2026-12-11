@@ -4,9 +4,11 @@
 
 #include <filesystem>
 
+#include <OrionEngine/Core/OECore.h>
+
 namespace OrionEngine::AssetManagement
 {
-	enum class OEAssetType
+	enum class OE_ENGINE_API OEAssetType
 	{
 		None = 0,
 		Mesh,
@@ -16,7 +18,7 @@ namespace OrionEngine::AssetManagement
 		Script
 	};
 
-	struct OEAssetMetadata
+	struct OE_ENGINE_API OEAssetMetadata
 	{
 		OEAssetIdentifierHandle IdentifierHandle = INVALID_ASSET_IDENTIFIER_HANDLE;
 		OEAssetType Type = OEAssetType::None;

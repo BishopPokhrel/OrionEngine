@@ -2,10 +2,12 @@
 
 #include "OEAssetMetadata.h"
 
+#include <OrionEngine/Core/OECore.h>
+
 namespace OrionEngine::AssetManagement
 {
 	// Base class for all engine assets
-	class OEAsset
+	class OE_ENGINE_API OEAsset
 	{
 	public:
 

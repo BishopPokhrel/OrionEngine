@@ -3,6 +3,7 @@
 #include <OrionEngine/Core/AssetManagement/OEAssetMetadata.h>
 #include <OrionEngine/Core/AssetManagement/OEAsset.h>
 #include <OrionEngine/Core/OERef.h>
+#include <OrionEngine/Core/OECore.h>
 
 #include "OETexture.h"
 
@@ -10,7 +11,7 @@
 
 namespace OrionEngine::AssetManagement
 {
-	struct OEMaterialData
+	struct OE_ENGINE_API OEMaterialData
 	{
 		glm::vec4 AlbedoColor{1.0f}; 
 		float Metallic = 0.0f; 
@@ -22,7 +23,7 @@ namespace OrionEngine::AssetManagement
 		OEAssetMetadata MaterialAssetMetadata;
 	};
 
-	class OEMaterial : public OEAsset
+	class OE_ENGINE_API OEMaterial : public OEAsset
 	{
 	public:
 
