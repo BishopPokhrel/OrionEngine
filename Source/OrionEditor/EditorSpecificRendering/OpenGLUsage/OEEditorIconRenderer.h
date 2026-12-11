@@ -1,30 +1,27 @@
 #pragma once
 
-#define GLFW_INCLUDE_NONE
+#include <OrionEngine/Core/OERef.h>
+#include <OrionEngine/OrionRenderer/ORTexture.h>
 
-#include <glad/glad.h>
-
-#include <unordered_map>
+#include <cstdint>
 #include <string>
+#include <unordered_map>
 
 namespace OrionEngine::OrionEditor::EditorSpecificRendering
 {
-	class OEEditorIconRenderer
-	{
-	public:
+    class OEEditorIconRenderer
+    {
+    public:
+        OEEditorIconRenderer() = default;
+        ~OEEditorIconRenderer();
 
-		OEEditorIconRenderer() = default;
-		~OEEditorIconRenderer();
+        void LoadEditorIcon(const std::string& iconName);
 
-		void LoadEditorIcon(const std::string& iconName);
-		
-		GLuint GetIcon(const std::string& iconName) const; 
-		
-		void Shutdown();
+        uintptr_t GetIcon(const std::string& iconName) const noexcept;
 
-	private:
+        void Shutdown() noexcept;
 
-		std::unordered_map<std::string, GLuint> m_IconTextures;
-	
-	};
+    private:
+        std::unordered_map<std::string, Ref<OrionRenderer::ORTexture>> m_IconTextures;
+    };
 }

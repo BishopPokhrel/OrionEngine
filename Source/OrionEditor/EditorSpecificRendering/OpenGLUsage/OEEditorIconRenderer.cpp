@@ -17,46 +17,41 @@ namespace OrionEngine::OrionEditor::EditorSpecificRendering
         unsigned int width = 0;
         unsigned int height = 0;
 
-        const std::filesystem::path iconPath = std::filesystem::path("Assets/Icons") / (iconName + ".png");
+        const std::filesystem::path iconPath = std::filesystem::path("../Assets/Icons") / (iconName + ".png");
 
         std::vector<unsigned char> pixels = OS::LoadWindowsImage(iconPath, width, height);
 
-        if (pixels.empty())
+        if (pixels.empty() || width == 0 || height == 0)
             return;
 
-        GLuint textureID = 0;
+        AssetManagement::OETextureData textureData;
 
-        glGenTextures(1, &textureID);
-        glBindTexture(GL_TEXTURE_2D, textureID);
+        textureData.Width = width;
+        textureData.Height = height;
+        textureData.Channels = 4;
+        textureData.IsImageHDR = false;
+        textureData.PixelData = std::move(pixels);
 
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        Ref<OrionRenderer::ORTexture> texture = OrionRenderer::ORTexture::CreateTexture(textureData);
 
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+        if (!texture)
+            return;
 
-        glBindTexture(GL_TEXTURE_2D, 0);
-
-        m_IconTextures.emplace(iconName, textureID);
+        m_IconTextures.emplace(iconName, std::move(texture));
     }
 
-    GLuint OEEditorIconRenderer::GetIcon(const std::string& iconName) const
+    uintptr_t OEEditorIconRenderer::GetIcon(const std::string& iconName) const noexcept
     {
         const auto iterator = m_IconTextures.find(iconName);
 
         if (iterator == m_IconTextures.end())
             return 0;
 
-        return iterator->second;
+        return iterator->second->GetNativeHandle();
     }
 
-    void OEEditorIconRenderer::Shutdown()
+    void OEEditorIconRenderer::Shutdown() noexcept
     {
-        for (const auto& [iconName, textureID] : m_IconTextures)
-            glDeleteTextures(1, &textureID);
-
         m_IconTextures.clear();
     }
 }
