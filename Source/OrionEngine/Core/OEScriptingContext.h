@@ -2,6 +2,8 @@
 
 #define OE_ABI_VERSION 1
 
+#include <OrionEngine/Core/OECore.h>
+
 namespace OrionEngine
 {
     namespace ECS
@@ -16,7 +18,7 @@ namespace OrionEngine
 
     class OEInputSystem;
 
-    struct OEScriptingContext
+    struct OE_ENGINE_API OEScriptingContext
     {
         ECS::OEECSRegistry* Registry = nullptr;
         OEInputSystem* InputSystem = nullptr;
