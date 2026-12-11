@@ -1,0 +1,140 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Panels">
+      <UniqueIdentifier>{9b5dd7b9-9544-46a9-85be-9281d363de92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="UI">
+      <UniqueIdentifier>{0038e1ec-a28a-447a-b78d-d535caaa465a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EditorSpecificRendering">
+      <UniqueIdentifier>{d796af7c-b7cb-4b9c-9e0e-8e84f8736a16}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EditorSpecificRendering\OpenGLUsage">
+      <UniqueIdentifier>{b14e990a-a379-48e4-9296-d9b310945050}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EditorSpecificRendering\Shaders">
+      <UniqueIdentifier>{96badbdc-36e4-48a6-8d75-7a64cec0bbbf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Main">
+      <UniqueIdentifier>{3c8e7dd8-bfd3-4454-b130-427efa96643b}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\Source\OrionEditor\OEEditorAssetInternalImportor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\OEEditorContext.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\OEEditorRenderCommands.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\OEImGuiLayer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\OEViewport.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\Panels\OECommandPanel.h">
+      <Filter>Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\Panels\OEConsolePanel.h">
+      <Filter>Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\Panels\OEDetailsPanel.h">
+      <Filter>Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\Panels\OEEnvironmentDetailsPanel.h">
+      <Filter>Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\Panels\OEResourceBrowserPanel.h">
+      <Filter>Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\Panels\OESceneHierarchyPanel.h">
+      <Filter>Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\Panels\OESceneManagerPanel.h">
+      <Filter>Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\UI\OEEditorTheme.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\EditorSpecificRendering\OEGridRenderer.h">
+      <Filter>EditorSpecificRendering</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEditor\EditorSpecificRendering\OpenGLUsage\OEEditorIconRenderer.h">
+      <Filter>EditorSpecificRendering\OpenGLUsage</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Source\OrionEngine\Core\OEApplication.h">
+      <Filter>Main</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\Source\OrionEditor\OEEditorRenderCommands.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEditor\OEImGuiLayer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEditor\OEViewport.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEditor\UI\OEEditorTheme.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEditor\Panels\OECommandPanel.cpp">
+      <Filter>Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEditor\Panels\OEConsolePanel.cpp">
+      <Filter>Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEditor\Panels\OEDetailsPanel.cpp">
+      <Filter>Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEditor\Panels\OEEnvironmentDetailsPanel.cpp">
+      <Filter>Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEditor\Panels\OEResourceBrowserPanel.cpp">
+      <Filter>Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEditor\Panels\OESceneHierarchyPanel.cpp">
+      <Filter>Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEditor\Panels\OESceneManagerPanel.cpp">
+      <Filter>Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEditor\EditorSpecificRendering\OEGridRenderer.cpp">
+      <Filter>EditorSpecificRendering</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEditor\EditorSpecificRendering\OpenGLUsage\OEEditorIconRenderer.cpp">
+      <Filter>EditorSpecificRendering\OpenGLUsage</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OEEntryPoint.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\OrionEngine\Core\OEApplication.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Source\OrionEditor\EditorSpecificRendering\Shaders\GridFragmentShader.glsl">
+      <Filter>EditorSpecificRendering\Shaders</Filter>
+    </None>
+    <None Include="..\Source\OrionEditor\EditorSpecificRendering\Shaders\GridVertexShader.glsl">
+      <Filter>EditorSpecificRendering\Shaders</Filter>
+    </None>
+  </ItemGroup>
+</Project>
