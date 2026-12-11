@@ -9,6 +9,8 @@
 
 #include <GLFW/glfw3.h>
 
+#include "OECore.h"
+
 namespace OrionEngine
 {
 	enum class OEInputState
@@ -42,7 +44,7 @@ namespace OrionEngine
 		}
 	};
 
-	class OEInputSystem
+	class OE_ENGINE_API OEInputSystem
 	{
 	public:
 		void InitializeOEInputSystem(GLFWwindow* window) noexcept;
