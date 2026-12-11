@@ -498,6 +498,20 @@ namespace OrionEngine
 					out << YAML::EndMap; // Camera Component
 				}
 
+				// ======== SCRIPT COMPONENT ========== //
+				if (m_Scene->GetRegistry().HasComponent<ECS::OEScriptComponent>(entity.ID))
+				{
+					auto* script = m_Scene->GetRegistry().GetComponent<ECS::OEScriptComponent>(entity.ID);
+
+					out << YAML::Key << "Script Component";
+					out << YAML::Value << YAML::BeginMap;
+
+					out << YAML::Key << "Script Path";
+					out << YAML::Value << std::filesystem::relative(script->ScriptPath, m_ProjectPath).string();
+
+					out << YAML::EndMap;
+				}
+
 				out << YAML::EndMap; // Game Entity
 			}
 
@@ -616,6 +630,7 @@ namespace OrionEngine
 				YAMLNode physicsNode = entityNode["Physics Component"];
 				YAMLNode renderNode = entityNode["Renderable Component"];
 				YAMLNode cameraNode = entityNode["Camera Component"];
+				YAMLNode scriptNode = entityNode["Script Component"];
 
 				// =================== TRANSFORM COMPONENT ================= //
 
@@ -844,6 +859,26 @@ namespace OrionEngine
 					);
 
 					registry.CameraComponent.AddComponent(entityID, cameraComponent);
+				}
+
+				// =========== SCRIPT COMPONENT ========== //
+
+				if (scriptNode)
+				{
+					ECS::OEScriptComponent scriptComponent{};
+
+					scriptComponent.ScriptPath = std::filesystem::path(scriptNode["Script Path"].as<std::string>());
+					
+					OE_CORE_ASSERT(!scriptComponent.ScriptPath.empty(), "Script path is empty!");
+
+					AssetManagement::OEAssetIdentifierHandle currentScriptIdentifierHandle = m_AssetManager->GetAssetIdentifierHandle(scriptComponent.ScriptPath);
+
+					scriptComponent.ScriptIdentifierHandle = currentScriptIdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE ? currentScriptIdentifierHandle : 
+						m_AssetManager->RegisterAsset(AssetManagement::OEAssetType::Script, scriptComponent.ScriptPath);
+
+					OE_CORE_ASSERT(scriptComponent.ScriptIdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE, "Script Asset Identifier Handle is invalid!");
+
+					registry.ScriptComponent.AddComponent(entityID, scriptComponent);
 				}
 			}
 

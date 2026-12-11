@@ -7,13 +7,14 @@
 #include "OEScene.h"
 
 #include <OrionEngine/Core/OEAssert.h>
+#include <OrionEngine/Core/OECore.h>
 #include <OrionEngine/Core/AssetManagement/OEAssetManager.h>
 
 namespace OrionEngine
 {
 	using YAMLNode = YAML::Node;
 
-	class OESceneSerializer
+	class OE_ENGINE_API OESceneSerializer
 	{
 	public:
 
