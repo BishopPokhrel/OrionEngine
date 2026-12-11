@@ -3,6 +3,7 @@
 #include <OrionEngine/OrionRenderer/IBL/ORIBLData.h>
 #include <OrionEngine/OrionRenderer/IBL/ORIBLSettings.h>
 #include <OrionEngine/Core/OELogging.h>
+#include <OrionEngine/Core/OECore.h>
 
 #include <filesystem>
 #include <utility>
@@ -11,14 +12,14 @@
 
 namespace OrionEngine
 {
-	struct OEEnvironmentData
+	struct OE_ENGINE_API OEEnvironmentData
 	{
 		OrionRenderer::ORIBLData EnvironmentIBLData;
 		OrionRenderer::ORIBLSettings EnvironmentIBLSettings;
 		std::filesystem::path EnvironmentHDRTexturePath;
 	};
 
-	class OEEnvironment
+	class OE_ENGINE_API OEEnvironment
 	{
 	public:
 

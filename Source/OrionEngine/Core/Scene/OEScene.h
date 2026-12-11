@@ -8,6 +8,7 @@
 #include <OrionEngine/Core/OERef.h>
 #include <OrionEngine/OrionRenderer/SceneRenderer/ORCamera.h>
 #include <OrionEngine/OrionRenderer/OEDirectionalLight.h>
+#include <OrionEngine/Core/OECore.h>
 
 #include <glm/glm.hpp>
 
@@ -27,7 +28,7 @@ namespace OrionEngine
 {
 	class OESceneSerializer;
 
-	class OEScene
+	class OE_ENGINE_API OEScene
 	{
 	public:
 		
