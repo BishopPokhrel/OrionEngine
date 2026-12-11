@@ -24,6 +24,7 @@ namespace OrionEngine::OrionEditor
 		{
 			int ComponentTypeCreationIndex = 0;
 			int ComponentTypeDeletionIndex = 0;
+			char ScriptPathBuffer[1024] = {};
 		};
 
 		struct OMaterialDataNeeded

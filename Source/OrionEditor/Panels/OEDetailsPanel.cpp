@@ -23,15 +23,18 @@ namespace EditorUtils
 			return false;
 
 		ImDrawList* drawList = ImGui::GetWindowDrawList();
+
 		ImVec2 iconSize(16.0f, 16.0f);
 		ImVec2 iconPosition(buttonPosition.x + 8.0f, buttonPosition.y + (size.y - iconSize.y) * 0.5f);
-		
-		drawList->AddImage(icon, iconPosition, ImVec2(iconPosition.x + iconSize.x, iconPosition.y + iconSize.y));
-		
-		ImVec2 textSize = ImGui::CalcTextSize(text);
-		ImVec2 textPosition(iconPosition.x + iconSize.y + 8.0f, buttonPosition.y + (size.y - textSize.y) * 0.5f);
 
-		drawList->AddText(textPosition, IM_COL32(255, 255, 255, 255), text);
+		if (icon)
+			drawList->AddImage(icon, iconPosition, ImVec2(iconPosition.x + iconSize.x, iconPosition.y + iconSize.y));
+
+		ImVec2 textSize = ImGui::CalcTextSize(text);
+		ImVec2 textPosition(iconPosition.x + iconSize.x + 8.0f, buttonPosition.y + (size.y - textSize.y) * 0.5f);
+
+		drawList->AddText(textPosition, ImGui::GetColorU32(ImGuiCol_Text), text);
+
 		return true;
 	}
 }
@@ -69,380 +72,462 @@ namespace OrionEngine::OrionEditor
 		ImGui::EndChild();
 		ImGui::PopStyleColor();
 
-		if (ImGui::CollapsingHeader("Transform Component"))
+		if (m_Registry->HasComponent<ECS::OETransformComponent>(m_EditorContext->SelectedEntity))
 		{
-			if (ECS::OETransformComponent* transform = m_Registry->TransformComponent.GetComponent(m_EditorContext->SelectedEntity))
+			if (ImGui::CollapsingHeader("Transform Component"))
 			{
-				if (ImGui::BeginTable("PositionTable", 4, ImGuiTableFlags_SizingStretchProp))
+				if (ECS::OETransformComponent* transform = m_Registry->GetComponent<ECS::OETransformComponent>(m_EditorContext->SelectedEntity))
 				{
-					ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, 75.0f);
-					ImGui::TableSetupColumn("X");
-					ImGui::TableSetupColumn("Y");
-					ImGui::TableSetupColumn("Z");
+					if (ImGui::BeginTable("PositionTable", 4, ImGuiTableFlags_SizingStretchProp))
+					{
+						ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, 75.0f);
+						ImGui::TableSetupColumn("X");
+						ImGui::TableSetupColumn("Y");
+						ImGui::TableSetupColumn("Z");
 
-					ImGui::TableNextRow();
+						ImGui::TableNextRow();
 
-					ImGui::TableSetColumnIndex(0);
-					ImGui::Text("Position");
+						ImGui::TableSetColumnIndex(0);
+						ImGui::Text("Position");
 
-					ImGui::TableSetColumnIndex(1);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
-					ImGui::Button("X", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##PositionX", &transform->Position.x, 0.1f, 0.0f, 0.0f, "%.2f");
+						ImGui::TableSetColumnIndex(1);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
+						ImGui::Button("X", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##PositionX", &transform->Position.x, 0.1f, 0.0f, 0.0f, "%.2f");
 
-					ImGui::TableSetColumnIndex(2);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 1.0f, 0.0f, 1.0f));
-					ImGui::Button("Y", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##PositionY", &transform->Position.y, 0.1f, 0.0f, 0.0f, "%.2f");
+						ImGui::TableSetColumnIndex(2);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 1.0f, 0.0f, 1.0f));
+						ImGui::Button("Y", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##PositionY", &transform->Position.y, 0.1f, 0.0f, 0.0f, "%.2f");
 
-					ImGui::TableSetColumnIndex(3);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 1.0f, 1.0f));
-					ImGui::Button("Z", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##PositionZ", &transform->Position.z, 0.1f, 0.0f, 0.0f, "%.2f");
+						ImGui::TableSetColumnIndex(3);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 1.0f, 1.0f));
+						ImGui::Button("Z", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##PositionZ", &transform->Position.z, 0.1f, 0.0f, 0.0f, "%.2f");
 
-					ImGui::EndTable();
-				}
+						ImGui::EndTable();
+					}
 
-				if (ImGui::BeginTable("RotationTable", 4, ImGuiTableFlags_SizingStretchProp))
-				{
-					ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, 75.0f);
-					ImGui::TableSetupColumn("X");
-					ImGui::TableSetupColumn("Y");
-					ImGui::TableSetupColumn("Z");
+					if (ImGui::BeginTable("RotationTable", 4, ImGuiTableFlags_SizingStretchProp))
+					{
+						ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, 75.0f);
+						ImGui::TableSetupColumn("X");
+						ImGui::TableSetupColumn("Y");
+						ImGui::TableSetupColumn("Z");
 
-					ImGui::TableNextRow();
+						ImGui::TableNextRow();
 
-					ImGui::TableSetColumnIndex(0);
-					ImGui::Text("Rotation");
+						ImGui::TableSetColumnIndex(0);
+						ImGui::Text("Rotation");
 
-					ImGui::TableSetColumnIndex(1);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
-					ImGui::Button("X", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##RotationX", &transform->Rotation.x, 0.1f, 0.0f, 0.0f, "%.2f");
+						ImGui::TableSetColumnIndex(1);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
+						ImGui::Button("X", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##RotationX", &transform->Rotation.x, 0.1f, 0.0f, 0.0f, "%.2f");
 
-					ImGui::TableSetColumnIndex(2);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 1.0f, 0.0f, 1.0f));
-					ImGui::Button("Y", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##RotationY", &transform->Rotation.y, 0.1f, 0.0f, 0.0f, "%.2f");
+						ImGui::TableSetColumnIndex(2);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 1.0f, 0.0f, 1.0f));
+						ImGui::Button("Y", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##RotationY", &transform->Rotation.y, 0.1f, 0.0f, 0.0f, "%.2f");
 
-					ImGui::TableSetColumnIndex(3);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 1.0f, 1.0f));
-					ImGui::Button("Z", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##RotationZ", &transform->Rotation.z, 0.1f, 0.0f, 0.0f, "%.2f");
+						ImGui::TableSetColumnIndex(3);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 1.0f, 1.0f));
+						ImGui::Button("Z", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##RotationZ", &transform->Rotation.z, 0.1f, 0.0f, 0.0f, "%.2f");
 
-					ImGui::EndTable();
-				}
+						ImGui::EndTable();
+					}
 
-				if (ImGui::BeginTable("ScaleTable", 4, ImGuiTableFlags_SizingStretchProp))
-				{
-					ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, 75.0f);
-					ImGui::TableSetupColumn("X");
-					ImGui::TableSetupColumn("Y");
-					ImGui::TableSetupColumn("Z");
+					if (ImGui::BeginTable("ScaleTable", 4, ImGuiTableFlags_SizingStretchProp))
+					{
+						ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, 75.0f);
+						ImGui::TableSetupColumn("X");
+						ImGui::TableSetupColumn("Y");
+						ImGui::TableSetupColumn("Z");
 
-					ImGui::TableNextRow();
+						ImGui::TableNextRow();
 
-					ImGui::TableSetColumnIndex(0);
-					ImGui::Text("Scale");
+						ImGui::TableSetColumnIndex(0);
+						ImGui::Text("Scale");
 
-					ImGui::TableSetColumnIndex(1);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
-					ImGui::Button("X", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##ScaleX", &transform->Scale.x, 0.1f, 0.0f, 0.0f, "%.2f");
+						ImGui::TableSetColumnIndex(1);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
+						ImGui::Button("X", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##ScaleX", &transform->Scale.x, 0.1f, 0.0f, 0.0f, "%.2f");
 
-					ImGui::TableSetColumnIndex(2);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 1.0f, 0.0f, 1.0f));
-					ImGui::Button("Y", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##ScaleY", &transform->Scale.y, 0.1f, 0.0f, 0.0f, "%.2f");
+						ImGui::TableSetColumnIndex(2);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 1.0f, 0.0f, 1.0f));
+						ImGui::Button("Y", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##ScaleY", &transform->Scale.y, 0.1f, 0.0f, 0.0f, "%.2f");
 
-					ImGui::TableSetColumnIndex(3);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 1.0f, 1.0f));
-					ImGui::Button("Z", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##ScaleZ", &transform->Scale.z, 0.1f, 0.0f, 0.0f, "%.2f");
+						ImGui::TableSetColumnIndex(3);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 1.0f, 1.0f));
+						ImGui::Button("Z", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##ScaleZ", &transform->Scale.z, 0.1f, 0.0f, 0.0f, "%.2f");
 
-					ImGui::EndTable();
+						ImGui::EndTable();
+					}
 				}
 			}
 		}
 
-		if (ImGui::CollapsingHeader("Physics Component"))
+		if (m_Registry->HasComponent<ECS::OEPhysicsComponent>(m_EditorContext->SelectedEntity))
 		{
-			if (ECS::OEPhysicsComponent* physics = m_Registry->PhysicsComponent.GetComponent(m_EditorContext->SelectedEntity))
+			if (ImGui::CollapsingHeader("Physics Component"))
 			{
-
-				ImGui::Text("Mass");
-				ImGui::SameLine(100.0f);
-				ImGui::SetNextItemWidth(-1.0f);
-				ImGui::DragFloat("##Mass: ", &physics->Mass, 0.1f, 0.0f, 0.0f, "%.2f");
-
-				// Velocity
-				if (ImGui::BeginTable("VelocityTable", 4, ImGuiTableFlags_SizingStretchProp))
+				if (ECS::OEPhysicsComponent* physics = m_Registry->GetComponent<ECS::OEPhysicsComponent>(m_EditorContext->SelectedEntity))
 				{
-					ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, 75.0f);
-					ImGui::TableSetupColumn("X");
-					ImGui::TableSetupColumn("Y");
-					ImGui::TableSetupColumn("Z");
-
-					ImGui::TableNextRow();
-
-					ImGui::TableSetColumnIndex(0);
-					ImGui::Text("Velocity");
-
-					ImGui::TableSetColumnIndex(1);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
-					ImGui::Button("X", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
+					ImGui::Text("Mass");
+					ImGui::SameLine(100.0f);
 					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##VelocityX", &physics->Velocity.x, 0.1f, 0.0f, 0.0f, "%.2f");
+					ImGui::DragFloat("##Mass: ", &physics->Mass, 0.1f, 0.0f, 0.0f, "%.2f");
 
-					ImGui::TableSetColumnIndex(2);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 1.0f, 0.0f, 1.0f));
-					ImGui::Button("Y", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
+					// Velocity
+					if (ImGui::BeginTable("VelocityTable", 4, ImGuiTableFlags_SizingStretchProp))
+					{
+						ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, 75.0f);
+						ImGui::TableSetupColumn("X");
+						ImGui::TableSetupColumn("Y");
+						ImGui::TableSetupColumn("Z");
+
+						ImGui::TableNextRow();
+
+						ImGui::TableSetColumnIndex(0);
+						ImGui::Text("Velocity");
+
+						ImGui::TableSetColumnIndex(1);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
+						ImGui::Button("X", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##VelocityX", &physics->Velocity.x, 0.1f, 0.0f, 0.0f, "%.2f");
+
+						ImGui::TableSetColumnIndex(2);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 1.0f, 0.0f, 1.0f));
+						ImGui::Button("Y", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##VelocityY", &physics->Velocity.y, 0.1f, 0.0f, 0.0f, "%.2f");
+
+						ImGui::TableSetColumnIndex(3);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 1.0f, 1.0f));
+						ImGui::Button("Z", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##VelocityZ", &physics->Velocity.z, 0.1f, 0.0f, 0.0f, "%.2f");
+
+						ImGui::EndTable();
+					}
+
+					// Acceleration
+
+					if (ImGui::BeginTable("AccelerationTable", 4, ImGuiTableFlags_SizingStretchProp))
+					{
+						ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, 75.0f);
+						ImGui::TableSetupColumn("X");
+						ImGui::TableSetupColumn("Y");
+						ImGui::TableSetupColumn("Z");
+
+						ImGui::TableNextRow();
+
+						ImGui::TableSetColumnIndex(0);
+						ImGui::Text("Acceleration");
+
+						ImGui::TableSetColumnIndex(1);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
+						ImGui::Button("X", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##AccelerationX", &physics->Accleration.x, 0.1f, 0.0f, 0.0f, "%.2f");
+
+						ImGui::TableSetColumnIndex(2);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 1.0f, 0.0f, 1.0f));
+						ImGui::Button("Y", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##AccelerationY", &physics->Accleration.y, 0.1f, 0.0f, 0.0f, "%.2f");
+
+						ImGui::TableSetColumnIndex(3);
+						ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 1.0f, 1.0f));
+						ImGui::Button("Z", ImVec2(24.0f, 22.0f));
+						ImGui::PopStyleColor(2);
+						ImGui::SameLine();
+						ImGui::SetNextItemWidth(-1.0f);
+						ImGui::DragFloat("##AccelerationZ", &physics->Accleration.z, 0.1f, 0.0f, 0.0f, "%.2f");
+
+						ImGui::EndTable();
+					}
+
+					ImGui::Text("Is Static");
+					ImGui::SameLine(100.0f);
+					ImGui::Checkbox("##IsStatic", &physics->IsStatic);
+
+					ImGui::Text("Linear Drag");
+					ImGui::SameLine(100.0f);
 					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##VelocityY", &physics->Velocity.y, 0.1f, 0.0f, 0.0f, "%.2f");
+					ImGui::DragFloat("##LinearDrag", &physics->LinearDrag, 0.1f, 0.0f, 0.0f, "%.2f");
 
-					ImGui::TableSetColumnIndex(3);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 1.0f, 1.0f));
-					ImGui::Button("Z", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
+					ImGui::Text("Radius");
+					ImGui::SameLine(100.0f);
 					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##VelocityZ", &physics->Velocity.z, 0.1f, 0.0f, 0.0f, "%.2f");
-
-					ImGui::EndTable();
+					ImGui::DragFloat("##Radius", &physics->Radius, 0.1f, 0.0f, 0.0f, "%.2f");
 				}
-
-				// Acceleration
-
-				if (ImGui::BeginTable("AccelerationTable", 4, ImGuiTableFlags_SizingStretchProp))
-				{
-					ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, 75.0f);
-					ImGui::TableSetupColumn("X");
-					ImGui::TableSetupColumn("Y");
-					ImGui::TableSetupColumn("Z");
-
-					ImGui::TableNextRow();
-
-					ImGui::TableSetColumnIndex(0);
-					ImGui::Text("Acceleration");
-
-					ImGui::TableSetColumnIndex(1);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
-					ImGui::Button("X", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##AccelerationX", &physics->Accleration.x, 0.1f, 0.0f, 0.0f, "%.2f");
-
-					ImGui::TableSetColumnIndex(2);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 1.0f, 0.0f, 1.0f));
-					ImGui::Button("Y", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##AccelerationY", &physics->Accleration.y, 0.1f, 0.0f, 0.0f, "%.2f");
-
-					ImGui::TableSetColumnIndex(3);
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 1.0f, 1.0f));
-					ImGui::Button("Z", ImVec2(24.0f, 22.0f));
-					ImGui::PopStyleColor(2);
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(-1.0f);
-					ImGui::DragFloat("##AccelerationZ", &physics->Accleration.z, 0.1f, 0.0f, 0.0f, "%.2f");
-
-					ImGui::EndTable();
-				}
-
-				ImGui::Text("Is Static");
-				ImGui::SameLine(100.0f);
-				ImGui::Checkbox("##IsStatic", &physics->IsStatic);
-
-				ImGui::Text("Linear Drag");
-				ImGui::SameLine(100.0f);
-				ImGui::SetNextItemWidth(-1.0f);
-				ImGui::DragFloat("##LinearDrag", &physics->LinearDrag, 0.1f, 0.0f, 0.0f, "%.2f");
-
-				ImGui::Text("Radius");
-				ImGui::SameLine(100.0f);
-				ImGui::SetNextItemWidth(-1.0f);
-				ImGui::DragFloat("##Radius", &physics->Radius, 0.1f, 0.0f, 0.0f, "%.2f");
 			}
 		}
 
-		if (ImGui::CollapsingHeader("Renderable Component"))
+		if (m_Registry->HasComponent<ECS::OERenderableComponent>(m_EditorContext->SelectedEntity))
 		{
-			if (ECS::OERenderableComponent* render = m_Registry->RenderableComponent.GetComponent(m_EditorContext->SelectedEntity))
+			if (ImGui::CollapsingHeader("Renderable Component"))
 			{
-				ImGui::Text("Is Visible");
-				ImGui::SameLine(100.0f);
-				ImGui::Checkbox("##IsVisible", &render->b_Visible);
-
-				// Material properties
-				ImGui::Spacing();
-				ImGui::Separator();
-				ImGui::Spacing();
-
-				ImGui::PushFont(OEEditorTheme::SemiBoldFont);
-				ImGui::Text("Material");
-				ImGui::PopFont();
-
-				ImGui::Spacing();
-
-				auto materialData = render->Material->GetMaterialData();
-				const bool hasMaterial = materialData.MaterialAssetMetadata.IdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
-				const bool hasTexture = render->Material->GetMaterialAlbedoTexture() && render->Material->GetMaterialAlbedoTexture()->GetTextureData().TextureAssetMetadata.IdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
-
-				if (!hasMaterial)
+				if (ECS::OERenderableComponent* render = m_Registry->GetComponent<ECS::OERenderableComponent>(m_EditorContext->SelectedEntity))
 				{
-					const unsigned int addIcon = OEEditorTheme::GetEditorIcon("Add");
+					ImGui::Text("Is Visible");
+					ImGui::SameLine(100.0f);
+					ImGui::Checkbox("##IsVisible", &render->b_Visible);
 
-					if (EditorUtils::DrawIconTextBtn("AttachMaterial", addIcon, "Attach Material", ImVec2(150.0f, 30.0f)))
-						ImGui::OpenPopup("Material Picker");
-				}
-				else
-				{
-					ImGui::Text("Albedo Color");
-					ImGui::SameLine();
-					if (ImGui::ColorPicker4("##AbledoColor", &materialData.AlbedoColor.x, ImGuiColorEditFlags_NoSidePreview | ImGuiColorEditFlags_DisplayRGB))
-						render->Material->SetAlbedoColor(materialData.AlbedoColor);
+					// Material properties
+					ImGui::Spacing();
+					ImGui::Separator();
+					ImGui::Spacing();
 
-					ImGui::Text("Metallic");
-					ImGui::SameLine();
-					if (ImGui::SliderFloat("##Metallic", &materialData.Metallic, 0.0f, 1.0f))
-						render->Material->SetMetallic(materialData.Metallic);
-
-					ImGui::Text("Roughness");
-					ImGui::SameLine();
-					if (ImGui::SliderFloat("##Roughness", &materialData.Roughness, 0.0f, 1.0f))
-						render->Material->SetRoughness(materialData.Roughness);
-
-					ImGui::Text("Ambient Occlusion");
-					ImGui::SameLine();
-					if (ImGui::SliderFloat("##AmbientOcclusion", &materialData.AmbientOcclusion, 0.0f, 1.0f))
-						render->Material->SetAmbientOcclusion(materialData.AmbientOcclusion);
+					ImGui::PushFont(OEEditorTheme::SemiBoldFont);
+					ImGui::Text("Material");
+					ImGui::PopFont();
 
 					ImGui::Spacing();
 
-					if (!hasTexture)
+					auto materialData = render->Material->GetMaterialData();
+					const bool hasMaterial = materialData.MaterialAssetMetadata.IdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
+					const bool hasTexture = render->Material->GetMaterialAlbedoTexture() && render->Material->GetMaterialAlbedoTexture()->GetTextureData().TextureAssetMetadata.IdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
+
+					if (!hasMaterial)
 					{
 						const unsigned int addIcon = OEEditorTheme::GetEditorIcon("Add");
 
-						if (EditorUtils::DrawIconTextBtn("AttachTexture", addIcon, "Attach Texture", ImVec2(150.0f, 30.0f)))
+						if (EditorUtils::DrawIconTextBtn("AttachMaterial", addIcon, "Attach Material", ImVec2(150.0f, 30.0f)))
+							ImGui::OpenPopup("Material Picker");
+					}
+					else
+					{
+						ImGui::Text("Albedo Color");
+						ImGui::SameLine();
+						if (ImGui::ColorPicker4("##AbledoColor", &materialData.AlbedoColor.x, ImGuiColorEditFlags_NoSidePreview | ImGuiColorEditFlags_DisplayRGB))
+							render->Material->SetAlbedoColor(materialData.AlbedoColor);
+
+						ImGui::Text("Metallic");
+						ImGui::SameLine();
+						if (ImGui::SliderFloat("##Metallic", &materialData.Metallic, 0.0f, 1.0f))
+							render->Material->SetMetallic(materialData.Metallic);
+
+						ImGui::Text("Roughness");
+						ImGui::SameLine();
+						if (ImGui::SliderFloat("##Roughness", &materialData.Roughness, 0.0f, 1.0f))
+							render->Material->SetRoughness(materialData.Roughness);
+
+						ImGui::Text("Ambient Occlusion");
+						ImGui::SameLine();
+						if (ImGui::SliderFloat("##AmbientOcclusion", &materialData.AmbientOcclusion, 0.0f, 1.0f))
+							render->Material->SetAmbientOcclusion(materialData.AmbientOcclusion);
+
+						ImGui::Spacing();
+
+						if (!hasTexture)
 						{
-							const std::filesystem::path& texturePath = OS::OpenWindowsFileDialog(
-								L"Image Files (*.png;*.jpg;*.jpeg;*.bmp;*.hdr)\0"
-								L"*.png;*.jpg;*.jpeg;*.bmp;*.hdr\0"
-								L"All Files (*.*)\0"
-								L"*.*\0\0"
-							);
+							const unsigned int addIcon = OEEditorTheme::GetEditorIcon("Add");
 
-							if (!texturePath.empty())
+							if (EditorUtils::DrawIconTextBtn("AttachTexture", addIcon, "Attach Texture", ImVec2(150.0f, 30.0f)))
 							{
-								std::string extension = texturePath.extension().string();
-								std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
+								const std::filesystem::path& texturePath = OS::OpenWindowsFileDialog(
+									L"Image Files (*.png;*.jpg;*.jpeg;*.bmp;*.hdr)\0"
+									L"*.png;*.jpg;*.jpeg;*.bmp;*.hdr\0"
+									L"All Files (*.*)\0"
+									L"*.*\0\0"
+								);
 
-								const char* supportedExtensions[] = {
-									".png", ".jpeg", ".jpg", ".bmp", ".hdr"
-								};
-
-								if (std::find(std::begin(supportedExtensions), std::end(supportedExtensions), extension) != std::end(supportedExtensions))
+								if (!texturePath.empty())
 								{
-									AssetManagement::OEAssetIdentifierHandle textureIdentifierHandle = m_Scene->GetAssetManager()->RegisterAsset(AssetManagement::OEAssetType::Texture, texturePath);
+									std::string extension = texturePath.extension().string();
+									std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
 
-									if (textureIdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE)
+									const char* supportedExtensions[] = {
+										".png", ".jpeg", ".jpg", ".bmp", ".hdr"
+									};
+
+									if (std::find(std::begin(supportedExtensions), std::end(supportedExtensions), extension) != std::end(supportedExtensions))
 									{
-										Ref<AssetManagement::OETexture> texture = m_Scene->GetAssetManager()->LoadAsset<AssetManagement::OETexture>(textureIdentifierHandle);
-										
-										if (texture)
+										AssetManagement::OEAssetIdentifierHandle textureIdentifierHandle = m_Scene->GetAssetManager()->RegisterAsset(AssetManagement::OEAssetType::Texture, texturePath);
+
+										if (textureIdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE)
 										{
-											AssetManagement::OEAssetIdentifierHandle oldTextureIdentifierHandle = texture->GetTextureData().TextureAssetMetadata.IdentifierHandle;
+											Ref<AssetManagement::OETexture> texture = m_Scene->GetAssetManager()->LoadAsset<AssetManagement::OETexture>(textureIdentifierHandle);
 
-											AssetManagement::OEAssetMetadata textureMetadata;
-											textureMetadata.IdentifierHandle = textureIdentifierHandle;
-											textureMetadata.Type = AssetManagement::OEAssetType::Texture;
-											textureMetadata.Path = texturePath;
+											if (texture)
+											{
+												AssetManagement::OEAssetIdentifierHandle oldTextureIdentifierHandle = texture->GetTextureData().TextureAssetMetadata.IdentifierHandle;
 
-											texture->SetTextureAssetMetadata(textureMetadata);
+												AssetManagement::OEAssetMetadata textureMetadata;
+												textureMetadata.IdentifierHandle = textureIdentifierHandle;
+												textureMetadata.Type = AssetManagement::OEAssetType::Texture;
+												textureMetadata.Path = texturePath;
 
-											oldTextureIdentifierHandle = textureIdentifierHandle;
+												texture->SetTextureAssetMetadata(textureMetadata);
 
-											render->Material->SetAlbedoTexture(texture);
+												oldTextureIdentifierHandle = textureIdentifierHandle;
 
+												render->Material->SetAlbedoTexture(texture);
+
+											}
 										}
+										else
+											ORION_ENGINE_ERROR("Failed to register asset at path ", texturePath.string());
 									}
-									else
-										ORION_ENGINE_ERROR("Failed to register asset at path ", texturePath.string());
 								}
+
 							}
-							
 						}
 					}
 				}
 			}
 		}
 
-		if (ImGui::CollapsingHeader("Camera Component"))
+		if (m_Registry->HasComponent<ECS::OECameraComponent>(m_EditorContext->SelectedEntity))
 		{
-			if (ECS::OECameraComponent* camera = m_Registry->CameraComponent.GetComponent(m_EditorContext->SelectedEntity))
+			if (ImGui::CollapsingHeader("Camera Component"))
 			{
-				ImGui::Text("Primary");
-				ImGui::SameLine(100.0f);
-				ImGui::Checkbox("##Primary", &camera->Primary);
+				if (ECS::OECameraComponent* camera = m_Registry->GetComponent<ECS::OECameraComponent>(m_EditorContext->SelectedEntity))
+				{
+					ImGui::Text("Primary");
+					ImGui::SameLine(100.0f);
+					ImGui::Checkbox("##Primary", &camera->Primary);
 
-				ImGui::Text("Near Clip");
-				ImGui::SameLine(100.0f);
-				ImGui::SetNextItemWidth(-1.0f);
-				ImGui::DragFloat("##NearClip", &camera->NearClip, 0.1f, 0.0f, 0.0f, "%.2f");
+					ImGui::Text("Near Clip");
+					ImGui::SameLine(100.0f);
+					ImGui::SetNextItemWidth(-1.0f);
+					ImGui::DragFloat("##NearClip", &camera->NearClip, 0.1f, 0.0f, 0.0f, "%.2f");
 
-				ImGui::Text("Far Clip");
-				ImGui::SameLine(100.0f);
-				ImGui::SetNextItemWidth(-1.0f);
-				ImGui::DragFloat("##FarClip", &camera->FarClip, 0.1f, 0.0f, 0.0f, "%.2f");
+					ImGui::Text("Far Clip");
+					ImGui::SameLine(100.0f);
+					ImGui::SetNextItemWidth(-1.0f);
+					ImGui::DragFloat("##FarClip", &camera->FarClip, 0.1f, 0.0f, 0.0f, "%.2f");
+				}
+			}
+		}
+
+		if (m_Registry->HasComponent<ECS::OEScriptComponent>(m_EditorContext->SelectedEntity))
+		{
+			if (ImGui::CollapsingHeader("Script Component"))
+			{
+				if (ECS::OEScriptComponent* script = m_Registry->GetComponent<ECS::OEScriptComponent>(m_EditorContext->SelectedEntity))
+				{
+					ImGui::Text("Script Path");
+					ImGui::SameLine(100.0f);
+					ImGui::SetNextItemWidth(-1.0f);
+					ImGui::InputText("##ScriptPath", m_OEDPDataNeeded.ComponentDataNeeded->ScriptPathBuffer, sizeof(m_OEDPDataNeeded.ComponentDataNeeded->ScriptPathBuffer), ImGuiInputTextFlags_ReadOnly);
+
+					ImGui::Spacing();
+
+					if (ImGui::Button("Browse Script Files..."))
+					{
+						const std::filesystem::path updatedScriptPath = OS::OpenWindowsFileDialog(L"C# Script (*.cs)\0*.cs\0");
+						
+						if (!updatedScriptPath.empty())
+						{
+							AssetManagement::OEAssetIdentifierHandle existingScriptIdentifierHandle = m_Scene->GetAssetManager()->GetAssetIdentifierHandle(updatedScriptPath);
+							AssetManagement::OEAssetIdentifierHandle registeredScriptIdentifierHandle = existingScriptIdentifierHandle == AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE ?
+								m_Scene->GetAssetManager()->RegisterAsset(AssetManagement::OEAssetType::Script, updatedScriptPath) : AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
+
+							const auto updatedScriptIdentifierHandle = existingScriptIdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE ? existingScriptIdentifierHandle :
+								registeredScriptIdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE ? registeredScriptIdentifierHandle : AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
+
+							if (updatedScriptIdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE)
+							{
+								script->ScriptPath = updatedScriptPath;
+								script->ScriptIdentifierHandle = updatedScriptIdentifierHandle;
+							}
+							else
+								ORION_ENGINE_WARNING("Failed to change script at path: ", updatedScriptPath, ". Registration failed.");
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			if (ImGui::Button("Attach Script"))
+			{
+				const std::filesystem::path scriptPath = OS::OpenWindowsFileDialog(L"C# Script (*.cs)\0*.cs\0");
+
+				if (!scriptPath.empty())
+				{
+					if (!std::filesystem::exists(scriptPath))
+						ORION_ENGINE_WARNING("Script file ", scriptPath.filename().string(), " does not exist at path: ", scriptPath.string());
+					else
+					{
+
+						ECS::OEScriptComponent scriptComponent{};
+
+						scriptComponent.ScriptPath = scriptPath;
+
+						AssetManagement::OEAssetIdentifierHandle scriptIdentifierHandle = m_Scene->GetAssetManager()->GetAssetIdentifierHandle(scriptComponent.ScriptPath);
+						AssetManagement::OEAssetIdentifierHandle registeredScriptIdentifierHandle = scriptIdentifierHandle == AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE ?
+							m_Scene->GetAssetManager()->RegisterAsset(AssetManagement::OEAssetType::Script, scriptComponent.ScriptPath) : AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
+
+						scriptComponent.ScriptIdentifierHandle = scriptIdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE ? scriptIdentifierHandle :
+							registeredScriptIdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE ? registeredScriptIdentifierHandle : AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
+
+						if (scriptComponent.ScriptIdentifierHandle != AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE)
+							m_Registry->ScriptComponent.AddComponent(m_EditorContext->SelectedEntity, scriptComponent);
+						else
+							ORION_ENGINE_ERROR("Failed to add Script Component. Reason: Script Identifier Handle is invalid.");
+					}
+				}
 			}
 		}
 
