@@ -11,10 +11,12 @@
 #include <OrionEngine/Core/OERef.h>
 #include <OrionEngine/Core/AssetManagement/OEAssetManager.h>
 #include <OrionEngine/Core/OEScriptingContext.h>
+#include <OrionEngine/Core/OECore.h>
+#include <OrionEngine/Core/DotNet/OEDotNetHostingLayer.h>
 
 namespace OrionEngine
 {
-	class OEngine
+	class OE_ENGINE_API OEngine
 	{
 	public:
 
@@ -37,7 +39,11 @@ namespace OrionEngine
 		OEScene* GetScene() const noexcept { return m_Scene.get(); }
 		AssetManagement::OEAssetManager* GetAssetManager() { return m_AssetManager.get(); }
 
+		OrionRenderer::ORRenderer* GetRenderer() const noexcept { return m_Renderer.get(); }
+
 		Ref<OrionRenderer::ORFrameBuffer> GetFrameBuffer() const noexcept { return m_ViewportFramebuffer; }
+		
+		static OEScriptingContext* GetCurrentScriptingContext() noexcept;
 
 	private:
 
@@ -50,5 +56,10 @@ namespace OrionEngine
 		Ref<OrionRenderer::ORFrameBuffer> m_ViewportFramebuffer;
 
 		OEScriptingContext m_ScriptingContext;
+		Scope<Scripting::OEDotNetHostingLayer> m_HostingLayer;
+
+		bool m_ScriptingInitialized = false;
+
+		static OEngine* s_Instance;
 	};
 }

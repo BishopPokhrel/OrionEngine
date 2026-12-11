@@ -8,17 +8,29 @@
 
 namespace OrionEngine
 {
+	OEngine* OEngine::s_Instance = nullptr;
+
 	void OEngine::OInitEngineSubsystems()
 	{
+		if (s_Instance != nullptr)
+		{
+			ORION_ENGINE_ERROR("An active OEngine instance already exists!");
+			return;
+		}
+
+		s_Instance = this;
+
 		m_Renderer = CreateScope<OrionRenderer::ORRenderer>();
 		m_InputSystem = CreateScope<OEInputSystem>();
 		m_AssetManager = CreateScope<AssetManagement::OEAssetManager>();
 		m_Scene = CreateScope<OEScene>(m_AssetManager.get());
+		m_HostingLayer = CreateScope<Scripting::OEDotNetHostingLayer>();
 
 		OE_CORE_ASSERT(m_Renderer, "Renderer is null!");
 		OE_CORE_ASSERT(m_InputSystem, "Input System is null!");
 		OE_CORE_ASSERT(m_AssetManager, "Asset Manager is null!");
 		OE_CORE_ASSERT(m_Scene, "Scene is null!");
+		OE_CORE_ASSERT(m_HostingLayer, "Hosting layer is null!");
 
 		m_Renderer->Init(OrionRenderer::ORGraphicsAPI::OpenGL);
 		m_AssetManager->RegisterLoader(AssetManagement::OEAssetType::Mesh, CreateScope<AssetManagement::OEMeshLoader>());
@@ -29,6 +41,15 @@ namespace OrionEngine
 		m_ScriptingContext.Registry = &m_Scene->GetRegistry();
 		m_ScriptingContext.AssetManager = m_AssetManager.get();
 
+		const std::filesystem::path assemblyPath = "D:/dev/OrionEngine/x64/Release/OrionEngine-Scripting-CSharp.dll";
+
+		if (!m_HostingLayer->LoadScriptFile(assemblyPath))
+			ORION_ENGINE_ERROR("Failed to load script file at assembly path: ", assemblyPath.string());
+		else if (!m_HostingLayer->InitializeScripts())
+			ORION_ENGINE_ERROR("Failed to initialize scripts at assembly path: ", assemblyPath.string());
+		else
+			m_ScriptingInitialized = true;
+		
 		OrionRenderer::ORDefaultRendererResources::Initialize();
 
 		m_Renderer->InitShadowMap(2048); 
@@ -45,9 +66,22 @@ namespace OrionEngine
 
 	void OEngine::OShutdownEngineSubsystems()
 	{
+		OE_CORE_ASSERT(m_HostingLayer, "Hosting layer is null!");
+		OE_CORE_ASSERT(m_Renderer, "Renderer is null!");
+
 		m_SceneRenderer.reset();
 		OrionRenderer::ORDefaultRendererResources::Shutdown();
+
+		if (m_ScriptingInitialized)
+		{
+			m_HostingLayer->ShutdownScripts();
+			m_ScriptingInitialized = false;
+		}
+
+		m_HostingLayer->ShutdownHostingLayer();
 		m_Renderer->Shutdown();
+
+		s_Instance = nullptr;
 	}
 
 	void OEngine::OEngineShutdown()
@@ -60,6 +94,7 @@ namespace OrionEngine
 	{
 		OE_CORE_ASSERT(m_Scene, "Scene is null!");
 		OE_CORE_ASSERT(m_SceneRenderer, "Scene renderer is null!");
+		OE_CORE_ASSERT(m_HostingLayer, "Hosting layer is null!");
 
 		OEEnvironment& environment = m_Scene->GetEnvironment();
 
@@ -69,7 +104,8 @@ namespace OrionEngine
 				ORION_ENGINE_WARNING("IBL regeneration failed!");
 		}
 
-		// Update other systems here later
+		if (m_ScriptingInitialized)
+			m_HostingLayer->UpdateScripts();
 	}
 	
 	void OEngine::OBeginFrame()
@@ -95,5 +131,11 @@ namespace OrionEngine
 		OrionRenderer::ORRenderCommand::Clear();
 
 		m_SceneRenderer->RenderScene(m_Scene->GetRegistry(), m_Scene->GetCurrentCamera(), m_Scene->GetEnvironment(), m_Scene->GetDirectionalLight(), m_Scene->GetCurrentCamera().GetViewProjection());
+	}
+
+	OEScriptingContext* OEngine::GetCurrentScriptingContext() noexcept
+	{
+		OE_CORE_ASSERT(s_Instance, "No active OEngine instance!");
+		return &s_Instance->m_ScriptingContext;
 	}
 }
