@@ -30,23 +30,32 @@ namespace OrionEngine::OrionEditor
             return false;
         }
 
-        ImVec2 viewportSize = ImGui::GetContentRegionAvail();
+        const ImVec2 viewportSize = ImGui::GetContentRegionAvail();
 
-        const uint32_t viewportWidth = static_cast<uint32_t>(viewportSize.x);
-        const uint32_t viewportHeight = static_cast<uint32_t>(viewportSize.y);
+        const bool isValidViewportSize =
+            std::isfinite(viewportSize.x) &&
+            std::isfinite(viewportSize.y) &&
+            viewportSize.x >= 1.0f &&
+            viewportSize.y >= 1.0f &&
+            static_cast<double>(viewportSize.x) <= std::numeric_limits<int32_t>::max() &&
+            static_cast<double>(viewportSize.y) <= std::numeric_limits<int32_t>::max();
 
-        if (viewportWidth > 0 && viewportHeight > 0)
+        if (isValidViewportSize)
         {
+            const uint32_t viewportWidth = static_cast<uint32_t>(viewportSize.x);
+            const uint32_t viewportHeight = static_cast<uint32_t>(viewportSize.y);
+
             if (framebuffer->GetWidth() != viewportWidth || framebuffer->GetHeight() != viewportHeight)
             {
                 framebuffer->Resize(viewportWidth, viewportHeight);
+
                 scene->GetCurrentCamera().SetAspectRatio(static_cast<float>(viewportWidth) / static_cast<float>(viewportHeight));
             }
         }
 
         bool imageSubmitted = false;
 
-        if (viewportSize.x > 0.0f && viewportSize.y > 0.0f)
+        if (isValidViewportSize)
         {
             ImGui::Image(static_cast<ImTextureID>(static_cast<uintptr_t>(framebuffer->GetColorAttachementRendererID())), viewportSize, ImVec2(0.0f, 1.0f), ImVec2(1.0f, 0.0f));
             imageSubmitted = true;
@@ -58,6 +67,20 @@ namespace OrionEngine::OrionEditor
             const ImVec2 viewportImagePos = ImGui::GetItemRectMin();
             const ImVec2 viewportImageSize = ImGui::GetItemRectSize();
             const bool isItemHovered = ImGui::IsItemHovered();
+
+            static bool hasLoggedViewport = false;
+
+            if (!hasLoggedViewport)
+            {
+                ORION_ENGINE_INFO(
+                    "Viewport Size: ", viewportSize.x, "x", viewportSize.y,
+                    " | Framebuffer: ", framebuffer->GetWidth(), "x", framebuffer->GetHeight(),
+                    " | Image Size: ", viewportImageSize.x, "x", viewportImageSize.y,
+                    " | Image Position: ", viewportImagePos.x, ", ", viewportImagePos.y
+                );
+
+                hasLoggedViewport = true;
+            }
 
             // RBP - Asset dragging into viewport for rendering
             if (ImGui::BeginDragDropTarget())
