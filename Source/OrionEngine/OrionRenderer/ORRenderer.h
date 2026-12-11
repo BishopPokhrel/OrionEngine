@@ -23,6 +23,7 @@
 #include <OrionEngine/Core/OERef.h>
 #include <OrionEngine/Core/OEAssert.h>
 #include <OrionEngine/Core/OELogging.h>
+#include <OrionEngine/Core/OECore.h>
 
 #include <OrionEngine/Core/AssetManagement/OEAssetIdentifierHandle.h>
 #include <OrionEngine/Core/AssetManagement/DefaultEngineAssetTypes/OEMaterial.h>
@@ -31,7 +32,7 @@ namespace OrionEngine
 {
     namespace OrionRenderer
     {
-        class ORRenderer
+        class OE_ENGINE_API ORRenderer
         {
         public:
 

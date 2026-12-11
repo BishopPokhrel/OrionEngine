@@ -2,11 +2,11 @@
 
 #include "ORCamera.h"
 
-// ECS includes
 #include <OrionEngine/Core/ECS/OEComponent.h>
 #include <OrionEngine/Core/ECS/OEGameEntity.h>
 #include <OrionEngine/Core/ECS/OEECSRegistry.h>
 #include <OrionEngine/Core/Scene/OEEnvironment.h>
+#include <OrionEngine/Core/OECore.h>
 #include <OrionEngine/Core/AssetManagement/OEAssetManager.h>
 
 #include <OrionEngine/OrionRenderer/ORRenderer.h>
@@ -18,7 +18,7 @@ namespace OrionEngine
 {
 	namespace OrionRenderer
 	{
-		class ORSceneRenderer
+		class OE_ENGINE_API ORSceneRenderer
 		{
 		public:
 

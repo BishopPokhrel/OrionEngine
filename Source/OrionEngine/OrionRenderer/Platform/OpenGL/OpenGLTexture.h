@@ -21,6 +21,7 @@ namespace OrionEngine::OrionRenderer
 
 		uint32_t GetWidth() const noexcept override { return m_Width; }
 		uint32_t GetHeight() const noexcept override { return m_Height; }
+		uintptr_t GetNativeHandle() const noexcept override { return static_cast<uintptr_t>(m_RendererID); }
 
 	private:
 

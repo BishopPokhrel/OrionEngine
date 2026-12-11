@@ -7,10 +7,11 @@
 #include "ORMesh.h"
 
 #include <OrionEngine/Core/AssetManagement/DefaultEngineAssetTypes/OEMaterial.h>
+#include <OrionEngine/Core/OECore.h>
 
 namespace OrionEngine::OrionRenderer
 {
-	class ORDefaultRendererResources
+	class OE_ENGINE_API ORDefaultRendererResources
 	{
 	public:
 

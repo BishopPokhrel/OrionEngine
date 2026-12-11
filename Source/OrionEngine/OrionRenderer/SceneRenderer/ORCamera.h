@@ -2,11 +2,13 @@
 
 #include <glm/glm.hpp>
 
+#include <OrionEngine/Core/OECore.h>
+
 namespace OrionEngine
 {
     namespace OrionRenderer
     {
-        class ORCamera
+        class OE_ENGINE_API ORCamera
         {
         public:
             ORCamera(float left, float right, float top, float bottom) noexcept;

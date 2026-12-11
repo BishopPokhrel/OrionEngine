@@ -3,12 +3,13 @@
 #include <cstdint>
 
 #include <OrionEngine/Core/OERef.h>
+#include <OrionEngine/Core/OECore.h>
 
 #include <OrionEngine/OrionRenderer/ORGraphicsAPI.h>
 
 namespace OrionEngine::OrionRenderer
 {
-	class ORFrameBuffer
+	class OE_ENGINE_API ORFrameBuffer
 	{
 	public:
 

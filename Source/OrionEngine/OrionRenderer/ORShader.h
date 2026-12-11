@@ -4,22 +4,23 @@
 #include <glm/glm.hpp>
 
 #include <OrionEngine/Core/OERef.h>
+#include <OrionEngine/Core/OECore.h>
 
 namespace OrionEngine
 {
 	namespace OrionRenderer
 	{
-		struct VertexShader
+		struct OE_ENGINE_API VertexShader
 		{
 			std::string VertexShaderSource;
 		};
 
-		struct FragmentShader
+		struct OE_ENGINE_API FragmentShader
 		{
 			std::string FragmentShaderSource;
 		};
 
-		class ORShader
+		class OE_ENGINE_API ORShader
 		{
 		public:
 

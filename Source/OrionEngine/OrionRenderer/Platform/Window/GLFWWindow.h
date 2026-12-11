@@ -4,11 +4,13 @@
 #include <GLFW/glfw3.h>
 #include <string>
 
+#include <OrionEngine/Core/OECore.h>
+
 namespace OrionEngine
 {
 	namespace OrionRenderer
 	{
-		struct WindowProps
+		struct OE_ENGINE_API WindowProps
 		{
 			std::string Title;
 			unsigned int Width;
@@ -20,7 +22,7 @@ namespace OrionEngine
 			{}
 		};
 		
-		class GLFWWindow
+		class OE_ENGINE_API GLFWWindow
 		{
 		public:
 

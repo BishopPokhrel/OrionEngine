@@ -1,13 +1,14 @@
 #pragma once
 
 #include <OrionEngine/Core/OERef.h>
+#include <OrionEngine/Core/OECore.h>
 
 namespace OrionEngine::OrionRenderer
 {
     class ORVertexBuffer;
     class ORIndexBuffer;
 
-    class ORVertexArray
+    class OE_ENGINE_API ORVertexArray
     {
     public:
         virtual ~ORVertexArray() noexcept = default;

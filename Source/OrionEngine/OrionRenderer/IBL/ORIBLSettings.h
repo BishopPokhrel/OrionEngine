@@ -3,9 +3,11 @@
 #include <cstdint>
 #include <limits>
 
+#include <OrionEngine/Core/OECore.h>
+
 namespace OrionEngine::OrionRenderer
 {
-    struct ORIBLSettings
+    struct OE_ENGINE_API ORIBLSettings
     {
         uint32_t EnvironmentResolution = 512;
         uint32_t IrradianceResolution = 32;
