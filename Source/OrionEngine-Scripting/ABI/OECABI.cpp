@@ -1,8 +1,4 @@
-#include "pch.h"
-
 #include "OECABI.h"
-
-#include "../OEScriptingInternal.h"
 
 #include <OrionEngine/Core/OEScriptingContext.h>
 #include <OrionEngine/Core/ECS/OEECSRegistry.h>
@@ -15,19 +11,16 @@
 #include <OrionEngine/Core/OEAssert.h>
 #include <OrionEngine/Core/OETime.h>
 #include <OrionEngine/Core/OEInputSystem.h>
+#include <OrionEngine/Engine/OEngine.h>
 
 #include <OrionEngine/OrionRenderer/ORDefaultRendererResources.h>
 #include <OrionEngine/OrionRenderer/SceneRenderer/ORCamera.h>
 
 namespace
 {
-	OrionEngine::OEScriptingContext* s_ScriptingContext = nullptr;
+	OrionEngine::OEScriptingContext* s_ScriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
 }
 
-void OrionEngine::OEInitializeScriptingContext(OrionEngine::OEScriptingContext* context)
-{
-	s_ScriptingContext = context;
-}
 namespace ScriptingUtils
 {
 	std::string GetStringKeyCode(OEKeyCodes key)

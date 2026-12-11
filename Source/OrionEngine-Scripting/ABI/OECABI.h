@@ -1,11 +1,6 @@
 #pragma once
 
-#ifdef OE_SCRIPTING_BUILD
-	#define OE_API __declspec(dllexport)
-#else
-	#define OE_API __declspec(dllimport)
-#endif
-
+#include "../OEScriptingCore.h"
 #include <stdbool.h>
 
 #ifdef __cplusplus
