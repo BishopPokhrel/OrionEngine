@@ -237,10 +237,10 @@ namespace OrionEngine::OrionEditor
     {
         ImGuiIO& io = ImGui::GetIO();
 
-        RegularFont = io.Fonts->AddFontFromFileTTF("Assets/Fonts/Inter/static/Inter_18pt-Regular.ttf", 16.0f);
-        MediumFont = io.Fonts->AddFontFromFileTTF("Assets/Fonts/Inter/static/Inter_18pt-Medium.ttf", 16.0f);
-        SemiBoldFont = io.Fonts->AddFontFromFileTTF("Assets/Fonts/Inter/static/Inter_18pt-SemiBold.ttf", 16.0f);
-        ItalicFont = io.Fonts->AddFontFromFileTTF("Assets/Fonts/Inter/static/Inter_18pt-Italic.ttf", 16.0f);
+        RegularFont = io.Fonts->AddFontFromFileTTF("../Assets/Fonts/Inter/static/Inter_18pt-Regular.ttf", 16.0f);
+        MediumFont = io.Fonts->AddFontFromFileTTF("../Assets/Fonts/Inter/static/Inter_18pt-Medium.ttf", 16.0f);
+        SemiBoldFont = io.Fonts->AddFontFromFileTTF("../Assets/Fonts/Inter/static/Inter_18pt-SemiBold.ttf", 16.0f);
+        ItalicFont = io.Fonts->AddFontFromFileTTF("../Assets/Fonts/Inter/static/Inter_18pt-Italic.ttf", 16.0f);
 
         OE_CORE_ASSERT(RegularFont != nullptr, "Failed to load Inter Regular font!");
         OE_CORE_ASSERT(MediumFont != nullptr, "Failed to load Inter Medium font!");
