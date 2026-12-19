@@ -1,29 +1,35 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>OrionEngine_Scripting_CSharp</RootNamespace>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<RootNamespace>OrionEngine_Scripting_CSharp</RootNamespace>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+	</PropertyGroup>
 
-  <Target Name="CopyNativeLibrary" AfterTargets="Build">
-    <Copy SourceFiles="..\x64\Release\OrionEngine-Scripting.dll" DestinationFolder="$(OutDir)" />
-  </Target>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+	</ItemGroup>
 
-  <Target Name="CopyManagedFilesToEngine" AfterTargets="Build">
-    <ItemGroup>
-      <ManagedRuntimeFiles Include="$(TargetDir)OrionEngine-Scripting-CSharp.dll" />
-      <ManagedRuntimeFiles Include="$(TargetDir)OrionEngine-Scripting-CSharp.runtimeconfig.json" />
-      <ManagedRuntimeFiles Include="$(TargetDir)OrionEngine-Scripting-CSharp.deps.json" />
-    </ItemGroup>
+	<Target Name="CopyNativeLibrary" AfterTargets="Build">
+		<Copy
+            SourceFiles="..\x64\Release\OrionEngine-Scripting.dll"
+            DestinationFolder="$(OutDir)"
+            SkipUnchangedFiles="true" />
+	</Target>
 
-    <Copy SourceFiles="@(ManagedRuntimeFiles)" DestinationFolder="$(MSBuildProjectDirectory)\..\x64\Release" />
-  </Target>
+	<Target Name="CopyManagedFilesToEngine" AfterTargets="Build">
+		<ItemGroup>
+			<ManagedRuntimeFiles Include="$(TargetDir)**\*.dll" />
+			<ManagedRuntimeFiles Include="$(TargetDir)**\*.json" />
+		</ItemGroup>
 
-  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="xcopy /Y /I &quot;$(TargetDir)*.dll&quot; &quot;D:\dev\OrionEngine\x64\Release\&quot;&#xA;xcopy /Y /I &quot;$(TargetDir)*.json&quot; &quot;D:\dev\OrionEngine\x64\Release\&quot;" />
-  </Target>
+		<Copy
+            SourceFiles="@(ManagedRuntimeFiles)"
+            DestinationFiles="@(ManagedRuntimeFiles->'$(MSBuildProjectDirectory)\..\x64\Release\%(RecursiveDir)%(Filename)%(Extension)')"
+            SkipUnchangedFiles="true" />
+	</Target>
 
 </Project>
