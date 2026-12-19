@@ -5,6 +5,9 @@
 #include <OrionEngine/Core/AssetManagement/AssetLoaders/OEMeshLoader.h>
 #include <OrionEngine/Core/AssetManagement/AssetLoaders/OEMaterialLoader.h>
 #include <OrionEngine/Core/AssetManagement/AssetLoaders/OETextureLoader.h>
+#include <OrionEngine/Core/ECS/OEECSRegistry.h>
+
+#include <algorithm>
 
 namespace OrionEngine
 {
@@ -37,10 +40,6 @@ namespace OrionEngine
 		m_AssetManager->RegisterLoader(AssetManagement::OEAssetType::Material, CreateScope<AssetManagement::OEMaterialLoader>());
 		m_AssetManager->RegisterLoader(AssetManagement::OEAssetType::Texture, CreateScope<AssetManagement::OETextureLoader>());
 
-		m_ScriptingContext.InputSystem = m_InputSystem.get();
-		m_ScriptingContext.Registry = &m_Scene->GetRegistry();
-		m_ScriptingContext.AssetManager = m_AssetManager.get();
-
 		const std::filesystem::path assemblyPath = "D:/dev/OrionEngine/x64/Release/OrionEngine-Scripting-CSharp.dll";
 
 		if (!m_HostingLayer->LoadScriptFile(assemblyPath))
@@ -55,6 +54,11 @@ namespace OrionEngine
 		m_Renderer->InitShadowMap(2048); 
 
 		m_Scene->InitScene();
+
+		m_ScriptingContext.InputSystem = m_InputSystem.get();
+		m_ScriptingContext.Registry = &m_Scene->GetRegistry();
+		m_ScriptingContext.AssetManager = m_AssetManager.get();
+
 		m_SceneRenderer = CreateScope<OrionRenderer::ORSceneRenderer>(m_Renderer.get(), m_AssetManager.get());
 		m_ViewportFramebuffer = OrionRenderer::ORFrameBuffer::CreateFrameBuffer(1280, 720, OrionRenderer::ORRenderer::GetGraphicsAPI());
 
@@ -90,6 +94,55 @@ namespace OrionEngine
 		ORION_ENGINE_INFO("Engine has shutdown!"); // just log or something
 	}
 
+	// Private function
+	void OEngine::UpdateScripts()
+	{
+		if (!m_ScriptingInitialized || !m_HostingLayer || !m_Scene) return;
+
+		const std::vector<ECS::OEGameEntityID> CurrentEntityIDs = m_Scene->GetRegistry().GetAllEntityIDs();
+		const std::vector<uint64_t> AttachedEntityIDs = m_HostingLayer->GetAttachedEntityIDs();
+
+		for (uint64_t attachedEntityID : AttachedEntityIDs)
+		{
+			const ECS::OEGameEntityID entity = static_cast<ECS::OEGameEntityID>(attachedEntityID);
+
+			if (std::find(CurrentEntityIDs.begin(), CurrentEntityIDs.end(), entity) == CurrentEntityIDs.end())
+			{
+				m_HostingLayer->DetachScript(attachedEntityID);
+				continue;
+			}
+
+			if (!m_Scene->GetRegistry().HasComponent<ECS::OEScriptComponent>(entity))
+			{
+				m_HostingLayer->DetachScript(attachedEntityID);
+				continue;
+			}
+
+			ECS::OEScriptComponent* comp = m_Scene->GetRegistry().GetComponent<ECS::OEScriptComponent>(entity);
+
+			if (!comp || comp->ScriptPath.empty() || comp->ScriptIdentifierHandle == AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE)
+				m_HostingLayer->DetachScript(attachedEntityID);
+		}
+
+		for (ECS::OEGameEntityID entity : CurrentEntityIDs)
+		{
+			if (!m_Scene->GetRegistry().HasComponent<ECS::OEScriptComponent>(entity)) 
+				continue;
+
+			ECS::OEScriptComponent* comp = m_Scene->GetRegistry().GetComponent<ECS::OEScriptComponent>(entity);
+
+			if (!comp || comp->ScriptPath.empty() || comp->ScriptIdentifierHandle == AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE) 
+				continue;
+
+			if (m_HostingLayer->IsScriptAttached(entity))
+				continue;
+
+			if (!m_HostingLayer->AttachScript(entity, comp->ScriptPath))
+				ORION_ENGINE_ERROR("Failed to attach script to entity ", m_Scene->GetRegistry().GetEntityNameByID(entity));
+		}
+	}
+
+
 	void OEngine::OTick(float dt)
 	{
 		OE_CORE_ASSERT(m_Scene, "Scene is null!");
@@ -105,7 +158,10 @@ namespace OrionEngine
 		}
 
 		if (m_ScriptingInitialized)
+		{
+			UpdateScripts();
 			m_HostingLayer->UpdateScripts();
+		}
 	}
 	
 	void OEngine::OBeginFrame()

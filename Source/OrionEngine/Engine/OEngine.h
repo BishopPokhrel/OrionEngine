@@ -47,6 +47,10 @@ namespace OrionEngine
 
 	private:
 
+		void UpdateScripts();
+
+	private:
+
 		Scope<OrionRenderer::ORRenderer> m_Renderer; 
 		Scope<OEInputSystem> m_InputSystem;
 		Scope<OEScene> m_Scene; // there will only be one scene 
