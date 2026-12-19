@@ -35,6 +35,7 @@ namespace OrionEngine
                     PhysicsComponent.DeleteComponent(id);
                     RenderableComponent.DeleteComponent(id);
                     CameraComponent.DeleteComponent(id);
+                    ScriptComponent.DeleteComponent(id);
 
                     // remove entity
                     m_Entities.erase(it);
@@ -51,7 +52,7 @@ namespace OrionEngine
             std::string originalEntityName = GetEntityNameByID(originalEntityID);
             std::string newEntityName = originalEntityName + "Copy";
 
-            if (GetEntityIDByName(newEntityName) != INVALID_GAME_ENTITY_ID)
+            if (GetEntityIDByName(newEntityName.c_str()) != INVALID_GAME_ENTITY_ID)
                 newEntityName = originalEntityName + "Copy" + std::to_string(m_CopiedNextNumber);
 
             OEGameEntityID newEntityID = CreateGameEntity(newEntityName);
@@ -83,17 +84,27 @@ namespace OrionEngine
                 CameraComponent.AddComponent(newEntityID, camera ? *camera : OECameraComponent());
             }
 
+            if (HasComponent<OEScriptComponent>(originalEntityID))
+            {
+                OEScriptComponent* script = GetComponent<OEScriptComponent>(originalEntityID);
+                ScriptComponent.AddComponent(newEntityID, script ? *script : OEScriptComponent());
+            }
+
             m_CopiedNextNumber++;
             return newEntityID;
         }
 
-        ECS::OEGameEntityID OEECSRegistry::GetEntityIDByName(const std::string& name) const noexcept
+        OEGameEntityID OEECSRegistry::GetEntityIDByName(const char* name) const noexcept
         {
-            auto it = m_NameToID.find(name);
+            if (!name || name[0] == '\0')
+                return INVALID_GAME_ENTITY_ID;
+
+            const auto it = m_NameToID.find(std::string(name));
+
             if (it != m_NameToID.end())
                 return it->second;
 
-            return 0; // invalid ID
+            return INVALID_GAME_ENTITY_ID;
         }
 
         std::string OEECSRegistry::GetEntityNameByID(ECS::OEGameEntityID id) const noexcept
@@ -159,6 +170,7 @@ namespace OrionEngine
             PhysicsComponent.Clear();
             RenderableComponent.Clear();
             CameraComponent.Clear();
+            ScriptComponent.Clear();
 
             m_NextID = 1;
         }

@@ -40,7 +40,7 @@ namespace OrionEngine
                 return m_IDToName.find(id) != m_IDToName.end();
             }
 
-            OEGameEntityID GetEntityIDByName(const std::string& name) const noexcept;
+            OEGameEntityID GetEntityIDByName(const char* name) const noexcept;
             std::string GetEntityNameByID(OEGameEntityID id) const noexcept;
 
             void SetEntityName(OEGameEntityID id, const std::string& name);
