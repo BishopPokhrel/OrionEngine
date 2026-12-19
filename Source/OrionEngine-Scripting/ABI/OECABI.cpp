@@ -16,11 +16,6 @@
 #include <OrionEngine/OrionRenderer/ORDefaultRendererResources.h>
 #include <OrionEngine/OrionRenderer/SceneRenderer/ORCamera.h>
 
-namespace
-{
-	OrionEngine::OEScriptingContext* s_ScriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
-}
-
 namespace ScriptingUtils
 {
 	std::string GetStringKeyCode(OEKeyCodes key)
@@ -124,13 +119,15 @@ extern "C"
 	OE_API OEGameEntityID CreateGameEntity(OEString name)
 	{
 		using namespace OrionEngine::ECS;
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry)
 			return INVALID_GAME_ENTITY_ID;
 
 		std::string entityName = name;
 		if (entityName.empty()) return INVALID_GAME_ENTITY_ID;
 
-		OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		OEGameEntityID entityID = currentRegistry->CreateGameEntity(name);
 		if (!currentRegistry->IsValid(entityID) || entityID == INVALID_GAME_ENTITY_ID)
@@ -142,10 +139,12 @@ extern "C"
 	OE_API void DeleteGameEntity(OEGameEntityID id)
 	{
 		using namespace OrionEngine::ECS;
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || id == INVALID_GAME_ENTITY_ID)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry || id == INVALID_GAME_ENTITY_ID)
 			return;
 
-		OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		return id != INVALID_GAME_ENTITY_ID && currentRegistry->IsValid(id) ? currentRegistry->DeleteGameEntity(id) : void();
 	}
@@ -153,10 +152,12 @@ extern "C"
 	OE_API OEGameEntityID CopyGameEntity(OEGameEntityID originalEntityID)
 	{
 		using namespace OrionEngine::ECS;
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || originalEntityID == INVALID_GAME_ENTITY_ID)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry || originalEntityID == INVALID_GAME_ENTITY_ID)
 			return INVALID_GAME_ENTITY_ID;
 
-		OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OEECSRegistry* currentRegistry = scriptingContext->Registry;
 		if (!currentRegistry->IsValid(originalEntityID)) return INVALID_GAME_ENTITY_ID;
 
 		OEGameEntityID newGameEntityID = currentRegistry->CopyGameEntity(originalEntityID);
@@ -168,29 +169,23 @@ extern "C"
 
 	OE_API OEGameEntityID GetEntityIDByName(OEString name)
 	{
-		using namespace OrionEngine::ECS;
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry)
-			return INVALID_GAME_ENTITY_ID;
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
 
-		std::string entityName = name;
-		if (entityName.empty()) return INVALID_GAME_ENTITY_ID;
+		if (!scriptingContext || !scriptingContext->Registry || !name)
+			return OrionEngine::ECS::INVALID_GAME_ENTITY_ID;
 
-		OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
-
-		OEGameEntityID entityID = currentRegistry->GetEntityIDByName(name);
-		if (!currentRegistry->IsValid(entityID) || entityID == INVALID_GAME_ENTITY_ID)
-			return INVALID_GAME_ENTITY_ID;
-
-		return entityID;
+		return scriptingContext->Registry->GetEntityIDByName(name);
 	}
 
 	OE_API bool GetEntityNameByID(OEGameEntityID id, char* buffer, OEUint32_t bufferSize)
 	{
 		using namespace OrionEngine::ECS;
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || id == INVALID_GAME_ENTITY_ID)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry || id == INVALID_GAME_ENTITY_ID)
 			return false;
 
-		OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		if (!currentRegistry->IsValid(id)) return false;
 
@@ -209,13 +204,15 @@ extern "C"
 	OE_API void SetEntityName(OEGameEntityID id, OEString newEntityName)
 	{
 		using namespace OrionEngine::ECS;
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || id == INVALID_GAME_ENTITY_ID)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry || id == INVALID_GAME_ENTITY_ID)
 			return;
 
 		std::string entityName = newEntityName;
 		if (entityName.empty()) return;
 
-		OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OEECSRegistry* currentRegistry = scriptingContext->Registry;
 		
 		return id != INVALID_GAME_ENTITY_ID && currentRegistry->IsValid(id) ? currentRegistry->SetEntityName(id, newEntityName) : void();
 	}
@@ -223,22 +220,33 @@ extern "C"
 	OE_API bool IsGameEntityValid(OEGameEntityID id)
 	{
 		using namespace OrionEngine::ECS;
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
 		
-		OE_CORE_ASSERT(s_ScriptingContext, "Scripting Context is null!");
-		OE_CORE_ASSERT(s_ScriptingContext->Registry, "Registry is null!");
+		OE_CORE_ASSERT(scriptingContext, "Scripting Context is null!");
+		OE_CORE_ASSERT(scriptingContext->Registry, "Registry is null!");
 
-		OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OEECSRegistry* currentRegistry = scriptingContext->Registry;
 		return currentRegistry->IsValid(id);
 	}
 
 	OE_API void AddTransformComponent(OEGameEntityID entityID, OETransformComponent component)
 	{
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || entityID == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		ORION_ENGINE_INFO("Context: ", (void*)scriptingContext);
+		ORION_ENGINE_INFO("Registry: ", scriptingContext ? (void*)scriptingContext->Registry : nullptr);
+		ORION_ENGINE_INFO("Entity ID: ", entityID);
+
+		if (!scriptingContext || !scriptingContext->Registry || entityID == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
 			return;
 
-		OrionEngine::ECS::OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OrionEngine::ECS::OEECSRegistry* currentRegistry = scriptingContext->Registry;
+
+		ORION_ENGINE_INFO("Is Valid: ", currentRegistry->IsValid(entityID));
 
 		if (!currentRegistry->IsValid(entityID)) return;
+
+		ORION_ENGINE_INFO("Adding Transform Component to Entity: ", entityID);
 		
 		OrionEngine::ECS::OETransformComponent internalComponent;
 
@@ -261,25 +269,31 @@ extern "C"
 		);
 
 		currentRegistry->TransformComponent.AddComponent(entityID, internalComponent);
+
+		ORION_ENGINE_INFO("Transform Component adde. Has Component: ", currentRegistry->HasComponent<OrionEngine::ECS::OETransformComponent>(entityID));
 	}
 	
 	OE_API void DeleteTransformComponent(OEGameEntityID entityID)
 	{
 		using namespace OrionEngine::ECS;
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry)
 			return;
 
-		OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		return entityID != INVALID_GAME_ENTITY_ID && currentRegistry->IsValid(entityID) ? currentRegistry->TransformComponent.DeleteComponent(entityID) : void();
 	}
 
 	OE_API void AddPhysicsComponent(OEGameEntityID entityID, OEPhysicsComponent component)
 	{
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || entityID == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry || entityID == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
 			return;
 
-		OrionEngine::ECS::OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OrionEngine::ECS::OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		if (!currentRegistry->IsValid(entityID)) return;
 
@@ -308,22 +322,34 @@ extern "C"
 	OE_API void DeletePhysicsComponent(OEGameEntityID entityID)
 	{
 		using namespace OrionEngine::ECS;
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry)
 			return;
 
-		OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		return entityID != INVALID_GAME_ENTITY_ID && currentRegistry->IsValid(entityID) ? currentRegistry->PhysicsComponent.DeleteComponent(entityID) : void();
 	}
 
 	OE_API void AddRenderableComponent(OEGameEntityID entityID, OERenderableComponent component)
 	{
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || !s_ScriptingContext->AssetManager || entityID == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		ORION_ENGINE_INFO("Context: ", (void*)scriptingContext);
+		ORION_ENGINE_INFO("Registry: ", scriptingContext ? (void*)scriptingContext->Registry : nullptr);
+		ORION_ENGINE_INFO("Asset Manager: ", scriptingContext ? (void*)scriptingContext->AssetManager : nullptr);
+		ORION_ENGINE_INFO("Entity ID: ", entityID);
+
+		if (!scriptingContext || !scriptingContext->Registry || !scriptingContext->AssetManager || entityID == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
 			return;
 
-		OrionEngine::ECS::OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OrionEngine::ECS::OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
+		ORION_ENGINE_INFO("Is Valid: ", currentRegistry->HasComponent<OrionEngine::ECS::OERenderableComponent>(entityID));
 		if (!currentRegistry->IsValid(entityID)) return;
+
+		ORION_ENGINE_INFO("Adding Renderable Component to Entity: ", entityID);
 
 		OrionEngine::ECS::OERenderableComponent internalComponent;
 
@@ -331,7 +357,7 @@ extern "C"
 		internalComponent.MeshIdentifierHandle = component.MeshIdentifierHandle;
 		internalComponent.MaterialIdentifierHandle = component.MaterialIdentifierHandle;
 		
-		OrionEngine::AssetManagement::OEAssetManager* assetManager = s_ScriptingContext->AssetManager;
+		OrionEngine::AssetManagement::OEAssetManager* assetManager = scriptingContext->AssetManager;
 
 		OrionEngine::AssetManagement::OEAssetIdentifierHandle meshIdentifierHandle = internalComponent.MeshIdentifierHandle;
 		OrionEngine::AssetManagement::OEAssetIdentifierHandle materialIdentifierHandle = internalComponent.MaterialIdentifierHandle;
@@ -353,25 +379,31 @@ extern "C"
 		internalComponent.Shader = OrionEngine::OrionRenderer::ORDefaultRendererResources::GetDefaultShader();
 
 		currentRegistry->RenderableComponent.AddComponent(entityID, internalComponent);
+
+		ORION_ENGINE_INFO("Renderable Component added. Has Component: ", currentRegistry->HasComponent<OrionEngine::ECS::OERenderableComponent>(entityID));
 	}
 
 	OE_API void DeleteRenderableComponent(OEGameEntityID entityID)
 	{
 		using namespace OrionEngine::ECS;
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry)
 			return;
 
-		OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		return entityID != INVALID_GAME_ENTITY_ID && currentRegistry->IsValid(entityID) ? currentRegistry->RenderableComponent.DeleteComponent(entityID) : void();
 	}
 
 	OE_API void AddCameraComponent(OEGameEntityID entityID, OECameraComponent component)
 	{
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || entityID == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry || entityID == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
 			return;
 
-		OrionEngine::ECS::OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OrionEngine::ECS::OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		if (!currentRegistry->IsValid(entityID)) return;
 
@@ -394,25 +426,29 @@ extern "C"
 	OE_API void DeleteCameraComponent(OEGameEntityID entityID)
 	{
 		using namespace OrionEngine::ECS;
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry)
 			return;
 
-		OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		return entityID != INVALID_GAME_ENTITY_ID && currentRegistry->IsValid(entityID) ? currentRegistry->CameraComponent.DeleteComponent(entityID) : void();
 	}
 
 	OE_API OETransformComponent GetTransformComponent(OEGameEntityID id)
 	{
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
 		OETransformComponent fallback;
 		fallback.Position = { 0.0f, 0.0f, 0.0f };
 		fallback.Rotation = { 0.0f, 0.0f, 0.0f };
 		fallback.Scale = { 1.0f, 1.0f, 1.0f };
 
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
+		if (!scriptingContext || !scriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
 			return fallback;
 
-		OrionEngine::ECS::OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OrionEngine::ECS::OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		if (!currentRegistry->IsValid(id)) return fallback;
 
@@ -449,6 +485,8 @@ extern "C"
 
 	OE_API OEPhysicsComponent GetPhysicsComponent(OEGameEntityID id)
 	{
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
 		OEPhysicsComponent fallback;
 		fallback.Mass = 0.0f;
 		fallback.Velocity = { 0.0f, 0.0f, 0.0f };
@@ -457,10 +495,10 @@ extern "C"
 		fallback.Radius = 0.0f;
 		fallback.IsStatic = true;
 
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
+		if (!scriptingContext || !scriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
 			return fallback;
 
-		OrionEngine::ECS::OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OrionEngine::ECS::OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		if (!currentRegistry->IsValid(id)) return fallback;
 
@@ -498,15 +536,17 @@ extern "C"
 
 	OE_API OERenderableComponent GetRenderableComponent(OEGameEntityID id)
 	{
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
 		OERenderableComponent fallback;
 		fallback.Visible = true;
 		fallback.MeshIdentifierHandle = OrionEngine::AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
 		fallback.MaterialIdentifierHandle = OrionEngine::AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
 
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
+		if (!scriptingContext || !scriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
 			return fallback;
 
-		OrionEngine::ECS::OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OrionEngine::ECS::OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		if (!currentRegistry->IsValid(id)) return fallback;
 
@@ -531,16 +571,18 @@ extern "C"
 
 	OE_API OECameraComponent GetCameraComponent(OEGameEntityID id)
 	{
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
 		OECameraComponent fallback;
 		fallback.Camera = { 0.0f, 0.0f, 0.0f, 0.0f };
 		fallback.Primary = false;
 		fallback.NearClip = 0.0f;
 		fallback.FarClip = 1000.0f;
 
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
+		if (!scriptingContext || !scriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
 			return fallback;
 
-		OrionEngine::ECS::OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OrionEngine::ECS::OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		if (!currentRegistry->IsValid(id)) return fallback;
 
@@ -567,10 +609,12 @@ extern "C"
 
 	OE_API bool HasTransformComponent(OEGameEntityID id)
 	{
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
 			return false;
 
-		OrionEngine::ECS::OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OrionEngine::ECS::OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		if (!currentRegistry->IsValid(id)) return false;
 
@@ -579,10 +623,12 @@ extern "C"
 
 	OE_API bool HasPhysicsComponent(OEGameEntityID id)
 	{
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
 			return false;
 
-		OrionEngine::ECS::OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OrionEngine::ECS::OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		if (!currentRegistry->IsValid(id)) return false;
 
@@ -591,10 +637,12 @@ extern "C"
 
 	OE_API bool HasRenderableComponent(OEGameEntityID id)
 	{
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
 			return false;
 
-		OrionEngine::ECS::OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OrionEngine::ECS::OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		if (!currentRegistry->IsValid(id)) return false;
 
@@ -603,10 +651,12 @@ extern "C"
 
 	OE_API bool HasCameraComponent(OEGameEntityID id)
 	{
-		if (!s_ScriptingContext || !s_ScriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->Registry || id == OrionEngine::ECS::INVALID_GAME_ENTITY_ID)
 			return false;
 
-		OrionEngine::ECS::OEECSRegistry* currentRegistry = s_ScriptingContext->Registry;
+		OrionEngine::ECS::OEECSRegistry* currentRegistry = scriptingContext->Registry;
 
 		if (!currentRegistry->IsValid(id)) return false;
 
@@ -615,10 +665,12 @@ extern "C"
 
 	OE_API OEAssetIdentifierHandle RegisterAsset(OEAssetType type, OEString assetPath)
 	{
-		if (!s_ScriptingContext || !s_ScriptingContext->AssetManager)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->AssetManager)
 			return OrionEngine::AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
 
-		OrionEngine::AssetManagement::OEAssetManager* assetManager = s_ScriptingContext->AssetManager;
+		OrionEngine::AssetManagement::OEAssetManager* assetManager = scriptingContext->AssetManager;
 		std::filesystem::path path = assetPath;
 
 		OrionEngine::AssetManagement::OEAssetIdentifierHandle assetIdentifierHandle = OrionEngine::AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
@@ -645,10 +697,12 @@ extern "C"
 
 	OE_API OEAssetIdentifierHandle LoadAsset(OEAssetType type, OEString assetPath)
 	{
-		if (!s_ScriptingContext || !s_ScriptingContext->AssetManager)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->AssetManager)
 			return OrionEngine::AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
 
-		OrionEngine::AssetManagement::OEAssetManager* assetManager = s_ScriptingContext->AssetManager;
+		OrionEngine::AssetManagement::OEAssetManager* assetManager = scriptingContext->AssetManager;
 		std::filesystem::path path = assetPath;
 
 		if (path.empty() || !std::filesystem::exists(path) || !std::filesystem::is_regular_file(path)) return OrionEngine::AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
@@ -678,10 +732,12 @@ extern "C"
 
 	OE_API bool GetAssetPath(OEAssetIdentifierHandle identifierHandle, char* buffer, OEUint32_t bufferSize)
 	{
-		if (!s_ScriptingContext || !s_ScriptingContext->AssetManager || !buffer || bufferSize == 0)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->AssetManager || !buffer || bufferSize == 0)
 			return false;
 
-		OrionEngine::AssetManagement::OEAssetManager* assetManager = s_ScriptingContext->AssetManager;
+		OrionEngine::AssetManagement::OEAssetManager* assetManager = scriptingContext->AssetManager;
 		std::filesystem::path assetPath = assetManager->GetAssetPath(identifierHandle);
 
 		if (assetPath.empty() || !std::filesystem::exists(assetPath) || !std::filesystem::is_regular_file(assetPath))
@@ -698,10 +754,12 @@ extern "C"
 
 	OE_API OEAssetIdentifierHandle GetAssetIdentifierHandle(OEString assetPath)
 	{
-		if (!s_ScriptingContext || !s_ScriptingContext->AssetManager)
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
+
+		if (!scriptingContext || !scriptingContext->AssetManager)
 			return OrionEngine::AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
 
-		OrionEngine::AssetManagement::OEAssetManager* assetManager = s_ScriptingContext->AssetManager;
+		OrionEngine::AssetManagement::OEAssetManager* assetManager = scriptingContext->AssetManager;
 		std::filesystem::path path = assetPath;
 
 		if (path.empty() || !std::filesystem::exists(path) || !std::filesystem::is_regular_file(path)) return OrionEngine::AssetManagement::INVALID_ASSET_IDENTIFIER_HANDLE;
@@ -721,70 +779,84 @@ extern "C"
 
 	OE_API bool IsKeyPressed(OEKeyCodes key)
 	{
-		OE_CORE_ASSERT(s_ScriptingContext, "Scripting Context is null!");
-		OE_CORE_ASSERT(s_ScriptingContext->InputSystem, "Input System is null!");
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
 
-		OrionEngine::OEInputSystem* inputSystem = s_ScriptingContext->InputSystem;
+		OE_CORE_ASSERT(scriptingContext, "Scripting Context is null!");
+		OE_CORE_ASSERT(scriptingContext->InputSystem, "Input System is null!");
+
+		OrionEngine::OEInputSystem* inputSystem = scriptingContext->InputSystem;
 
 		return inputSystem->IsKeyPressed(ScriptingUtils::GetStringKeyCode(key));
 	}
 
 	OE_API bool IsKeyReleased(OEKeyCodes key)
 	{
-		OE_CORE_ASSERT(s_ScriptingContext, "Scripting Context is null!");
-		OE_CORE_ASSERT(s_ScriptingContext->InputSystem, "Input System is null!");
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
 
-		OrionEngine::OEInputSystem* inputSystem = s_ScriptingContext->InputSystem;
+		OE_CORE_ASSERT(scriptingContext, "Scripting Context is null!");
+		OE_CORE_ASSERT(scriptingContext->InputSystem, "Input System is null!");
+
+		OrionEngine::OEInputSystem* inputSystem = scriptingContext->InputSystem;
 
 		return inputSystem->IsKeyReleased(ScriptingUtils::GetStringKeyCode(key));
 	}
 
 	OE_API bool IsKeyHeld(OEKeyCodes key)
 	{
-		OE_CORE_ASSERT(s_ScriptingContext, "Scripting Context is null!");
-		OE_CORE_ASSERT(s_ScriptingContext->InputSystem, "Input System is null!");
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
 
-		OrionEngine::OEInputSystem* inputSystem = s_ScriptingContext->InputSystem;
+		OE_CORE_ASSERT(scriptingContext, "Scripting Context is null!");
+		OE_CORE_ASSERT(scriptingContext->InputSystem, "Input System is null!");
+
+		OrionEngine::OEInputSystem* inputSystem = scriptingContext->InputSystem;
 
 		return inputSystem->IsKeyHeld(ScriptingUtils::GetStringKeyCode(key));
 	}
 
 	OE_API bool IsMouseButtonPressed(OEMouseButton mouseButton)
 	{
-		OE_CORE_ASSERT(s_ScriptingContext, "Scripting Context is null!");
-		OE_CORE_ASSERT(s_ScriptingContext->InputSystem, "Input System is null!");
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
 
-		OrionEngine::OEInputSystem* inputSystem = s_ScriptingContext->InputSystem;
+		OE_CORE_ASSERT(scriptingContext, "Scripting Context is null!");
+		OE_CORE_ASSERT(scriptingContext->InputSystem, "Input System is null!");
+
+		OrionEngine::OEInputSystem* inputSystem = scriptingContext->InputSystem;
 
 		return inputSystem->IsMouseButtonPressed(mouseButton);
 	}
 
 	OE_API bool IsMouseButtonReleased(OEMouseButton mouseButton)
 	{
-		OE_CORE_ASSERT(s_ScriptingContext, "Scripting Context is null!");
-		OE_CORE_ASSERT(s_ScriptingContext->InputSystem, "Input System is null!");
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
 
-		OrionEngine::OEInputSystem* inputSystem = s_ScriptingContext->InputSystem;
+		OE_CORE_ASSERT(scriptingContext, "Scripting Context is null!");
+		OE_CORE_ASSERT(scriptingContext->InputSystem, "Input System is null!");
+
+		OrionEngine::OEInputSystem* inputSystem = scriptingContext->InputSystem;
 
 		return inputSystem->IsMouseButtonReleased(mouseButton);
 	}
 
 	OE_API bool IsMouseButtonHeld(OEMouseButton mouseButton)
 	{
-		OE_CORE_ASSERT(s_ScriptingContext, "Scripting Context is null!");
-		OE_CORE_ASSERT(s_ScriptingContext->InputSystem, "Input System is null!");
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
 
-		OrionEngine::OEInputSystem* inputSystem = s_ScriptingContext->InputSystem;
+		OE_CORE_ASSERT(scriptingContext, "Scripting Context is null!");
+		OE_CORE_ASSERT(scriptingContext->InputSystem, "Input System is null!");
+
+		OrionEngine::OEInputSystem* inputSystem = scriptingContext->InputSystem;
 
 		return inputSystem->IsMouseButtonHeld(mouseButton);
 	}
 
 	OE_API OEVector2 GetMousePosition()
 	{
-		OE_CORE_ASSERT(s_ScriptingContext, "Scripting Context is null!");
-		OE_CORE_ASSERT(s_ScriptingContext->InputSystem, "Input System is null!");
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
 
-		OrionEngine::OEInputSystem* inputSystem = s_ScriptingContext->InputSystem;
+		OE_CORE_ASSERT(scriptingContext, "Scripting Context is null!");
+		OE_CORE_ASSERT(scriptingContext->InputSystem, "Input System is null!");
+
+		OrionEngine::OEInputSystem* inputSystem = scriptingContext->InputSystem;
 
 		std::pair<double, double> mousePos = inputSystem->GetMousePosition();
 
@@ -794,10 +866,12 @@ extern "C"
 
 	OE_API OEVector2 GetMouseDelta()
 	{
-		OE_CORE_ASSERT(s_ScriptingContext, "Scripting Context is null!");
-		OE_CORE_ASSERT(s_ScriptingContext->InputSystem, "Input System is null!");
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
 
-		OrionEngine::OEInputSystem* inputSystem = s_ScriptingContext->InputSystem;
+		OE_CORE_ASSERT(scriptingContext, "Scripting Context is null!");
+		OE_CORE_ASSERT(scriptingContext->InputSystem, "Input System is null!");
+
+		OrionEngine::OEInputSystem* inputSystem = scriptingContext->InputSystem;
 
 		std::pair<double, double> delta = inputSystem->GetMouseDelta();
 
@@ -807,10 +881,12 @@ extern "C"
 
 	OE_API int GetScrollDelta()
 	{
-		OE_CORE_ASSERT(s_ScriptingContext, "Scripting Context is null!");
-		OE_CORE_ASSERT(s_ScriptingContext->InputSystem, "Input System is null!");
+		OrionEngine::OEScriptingContext* scriptingContext = OrionEngine::OEngine::GetCurrentScriptingContext();
 
-		OrionEngine::OEInputSystem* inputSystem = s_ScriptingContext->InputSystem;
+		OE_CORE_ASSERT(scriptingContext, "Scripting Context is null!");
+		OE_CORE_ASSERT(scriptingContext->InputSystem, "Input System is null!");
+
+		OrionEngine::OEInputSystem* inputSystem = scriptingContext->InputSystem;
 
 		return inputSystem->GetScrollDelta();
 	}
