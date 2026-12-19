@@ -1,3 +1,4 @@
+
 #include "OEDotNetHostingLayer.h"
 
 #include <nethost.h>
@@ -92,6 +93,13 @@ namespace OrionEngine::Scripting
 		m_InitializeScripts = nullptr;
 		m_UpdateScripts = nullptr;
 		m_ShutdownScripts = nullptr;
+
+		m_IsScriptAttached = nullptr;
+		m_AttachScript = nullptr;
+		m_DetachScript = nullptr;
+
+		m_GetAttachedEntityIDs = nullptr;
+		m_GetAttachedEntityCount = nullptr;
 	}
 
 	bool OEDotNetHostingLayer::LoadScriptFile(const std::filesystem::path& path)
@@ -99,6 +107,13 @@ namespace OrionEngine::Scripting
 		m_InitializeScripts = nullptr;
 		m_UpdateScripts = nullptr;
 		m_ShutdownScripts = nullptr;
+
+		m_IsScriptAttached = nullptr;
+		m_AttachScript = nullptr;
+		m_DetachScript = nullptr;
+
+		m_GetAttachedEntityIDs = nullptr;
+		m_GetAttachedEntityCount = nullptr;
 
 		if (path.empty() || !std::filesystem::is_regular_file(path)) return false;
 
@@ -110,9 +125,17 @@ namespace OrionEngine::Scripting
 		const std::wstring AssemblyPath = path.wstring();
 
 		const wchar_t* TypeName = L"OrionEngine.OEAssemblyBootstrap, OrionEngine-Scripting-CSharp";
+
 		const wchar_t* InitMethodName = L"InitializeScripts";
 		const wchar_t* UpdateMethodName = L"UpdateScripts";
 		const wchar_t* ShutdownMethodName = L"ShutdownScripts";
+
+		const wchar_t* IsScriptAttachedMethodName = L"IsScriptAttached";
+		const wchar_t* AttachScriptMethodName = L"AttachScript";
+		const wchar_t* DetachScriptMethodName = L"DetachScript";
+
+		const wchar_t* GetAttachedEntityIDsMethodName = L"GetAttachedEntityIDs";
+		const wchar_t* GetAttachedEntityCountMethodName = L"GetAttachedEntityCount";
 
 		if (AssemblyPath.empty()) return false;
 
@@ -120,12 +143,27 @@ namespace OrionEngine::Scripting
 		HRESULT UpdateScriptResult = m_LoadAssemblyAndGetFunctionPointer(AssemblyPath.c_str(), TypeName, UpdateMethodName, UNMANAGEDCALLERSONLY_METHOD, nullptr, reinterpret_cast<void**>(&m_UpdateScripts));
 		HRESULT ShutdownScriptResult = m_LoadAssemblyAndGetFunctionPointer(AssemblyPath.c_str(), TypeName, ShutdownMethodName, UNMANAGEDCALLERSONLY_METHOD, nullptr, reinterpret_cast<void**>(&m_ShutdownScripts));
 
-		if (InitScriptResult < 0 || UpdateScriptResult < 0 || ShutdownScriptResult < 0 || !m_InitializeScripts || !m_UpdateScripts || !m_ShutdownScripts)
+		HRESULT IsScriptAttachedResult = m_LoadAssemblyAndGetFunctionPointer(AssemblyPath.c_str(), TypeName, IsScriptAttachedMethodName, UNMANAGEDCALLERSONLY_METHOD, nullptr, reinterpret_cast<void**>(&m_IsScriptAttached));
+		HRESULT AttachScriptResult = m_LoadAssemblyAndGetFunctionPointer(AssemblyPath.c_str(), TypeName, AttachScriptMethodName, UNMANAGEDCALLERSONLY_METHOD, nullptr, reinterpret_cast<void**>(&m_AttachScript));
+		HRESULT DetachScriptResult = m_LoadAssemblyAndGetFunctionPointer(AssemblyPath.c_str(), TypeName, DetachScriptMethodName, UNMANAGEDCALLERSONLY_METHOD, nullptr, reinterpret_cast<void**>(&m_DetachScript));
+
+		HRESULT GetAttachedEntityIDResult = m_LoadAssemblyAndGetFunctionPointer(AssemblyPath.c_str(), TypeName, GetAttachedEntityIDsMethodName, UNMANAGEDCALLERSONLY_METHOD, nullptr, reinterpret_cast<void**>(&m_GetAttachedEntityIDs));
+		HRESULT GetAttachedEntityCountResult = m_LoadAssemblyAndGetFunctionPointer(AssemblyPath.c_str(), TypeName, GetAttachedEntityCountMethodName, UNMANAGEDCALLERSONLY_METHOD, nullptr, reinterpret_cast<void**>(&m_GetAttachedEntityCount));
+
+		if (InitScriptResult < 0 || UpdateScriptResult < 0 || ShutdownScriptResult < 0 || IsScriptAttachedResult < 0 || AttachScriptResult < 0 || DetachScriptResult < 0 || 
+			!m_InitializeScripts || !m_UpdateScripts || !m_ShutdownScripts || !m_IsScriptAttached || !m_AttachScript || !m_DetachScript || GetAttachedEntityIDResult < 0 || 
+			GetAttachedEntityCountResult < 0 || !m_GetAttachedEntityCount || !m_GetAttachedEntityIDs)
 		{
 			m_InitializeScripts = nullptr;
 			m_UpdateScripts = nullptr;
 			m_ShutdownScripts = nullptr;
 
+			m_IsScriptAttached = nullptr;
+			m_AttachScript = nullptr;
+			m_DetachScript = nullptr;
+
+			m_GetAttachedEntityCount = nullptr;
+			m_GetAttachedEntityIDs = nullptr;
 			return false;
 		}
 
@@ -157,5 +195,52 @@ namespace OrionEngine::Scripting
 		m_ShutdownScripts();
 
 		return true;
+	}
+
+	bool OEDotNetHostingLayer::IsScriptAttached(uint64_t entityID)
+	{
+		if (!m_IsScriptAttached) return false;
+
+		return m_IsScriptAttached(entityID) != 0;
+	}
+
+	bool OEDotNetHostingLayer::AttachScript(uint64_t entityID, const std::filesystem::path& scriptPath)
+	{
+		if (!m_AttachScript || entityID == 0 || scriptPath.empty()) return false;
+
+		const std::wstring ScriptPath = scriptPath.wstring();
+
+		if (ScriptPath.empty()) return false;
+
+		return m_AttachScript(entityID, ScriptPath.c_str()) != 0;
+	}
+
+	bool OEDotNetHostingLayer::DetachScript(uint64_t entityID)
+	{
+		if (!m_DetachScript) return false;
+
+		return m_DetachScript(entityID) != 0;
+	}
+
+	std::vector<uint64_t> OEDotNetHostingLayer::GetAttachedEntityIDs()
+	{
+		if (!m_GetAttachedEntityCount || !m_GetAttachedEntityIDs)
+			return {};
+
+		const int32_t BufferCapacity = m_GetAttachedEntityCount();
+
+		if (BufferCapacity <= 0)
+			return {};
+
+		std::vector<uint64_t> EntityIDs(static_cast<size_t>(BufferCapacity));
+
+		const int32_t Count = m_GetAttachedEntityIDs(EntityIDs.data(), BufferCapacity);
+
+		if (Count < 0 || Count > BufferCapacity)
+			return {};
+
+		EntityIDs.resize(static_cast<size_t>(Count));
+
+		return EntityIDs;
 	}
 }
