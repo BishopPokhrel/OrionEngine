@@ -466,6 +466,9 @@ namespace OrionEngine::OrionEditor
 			{
 				if (ECS::OEScriptComponent* script = m_Registry->GetComponent<ECS::OEScriptComponent>(m_EditorContext->SelectedEntity))
 				{
+					strncpy_s(m_OEDPDataNeeded.ComponentDataNeeded->ScriptPathBuffer, sizeof(m_OEDPDataNeeded.ComponentDataNeeded->ScriptPathBuffer), script->ScriptPath.string().c_str(), _TRUNCATE);
+					m_OEDPDataNeeded.ComponentDataNeeded->ScriptPathBuffer[sizeof(m_OEDPDataNeeded.ComponentDataNeeded->ScriptPathBuffer) - 1] = '\0';
+
 					ImGui::Text("Script Path");
 					ImGui::SameLine(100.0f);
 					ImGui::SetNextItemWidth(-1.0f);
