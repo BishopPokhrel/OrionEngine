@@ -229,8 +229,6 @@ namespace OrionEngine
 
 				auto* transform = m_Scene->GetRegistry().GetComponent<ECS::OETransformComponent>(id);
 
-				OE_CORE_ASSERT(transform, "Game Entity is missing its Transform Component!");
-
 				out << YAML::Key << "Transform Component";
 				out << YAML::Value << YAML::BeginMap;
 
