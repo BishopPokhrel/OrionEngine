@@ -55,7 +55,6 @@ namespace OrionEngine::OrionEditor
 
 		bool ShowSceneHierachy();
 		bool DrawSceneHierarchyPanel();
-		bool DrawCommandPalette();
 
 	private:
 

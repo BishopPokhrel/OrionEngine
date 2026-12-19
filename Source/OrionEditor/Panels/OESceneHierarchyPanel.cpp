@@ -38,6 +38,7 @@ namespace OrionEngine::OrionEditor
                 if (m_Registry->HasComponent<ECS::OEPhysicsComponent>(id)) ImGui::BulletText("Physics");
                 if (m_Registry->HasComponent<ECS::OERenderableComponent>(id)) ImGui::BulletText("Renderable");
                 if (m_Registry->HasComponent<ECS::OECameraComponent>(id)) ImGui::BulletText("Camera");
+                if (m_Registry->HasComponent<ECS::OEScriptComponent>(id)) ImGui::BulletText("Script");
 
                 ImGui::TreePop();
             }
